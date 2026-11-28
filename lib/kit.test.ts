@@ -78,7 +78,7 @@ describe('tagLeadInKit', () => {
     const result = await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Free Chapter',
-      legacyTagId: 111,
+      tagId: 22420114,
       offerSource: 'homepage-chapter-one',
       label: 'Homepage',
       source: source({ src: 'ig-chapter', utm_source: 'instagram', utm_medium: null }),
@@ -102,100 +102,68 @@ describe('tagLeadInKit', () => {
     await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Free Chapter',
+      tagId: 22420114,
       offerSource: 'homepage-chapter-one',
       label: 'Homepage',
       source: source({ src: 'ig-chapter' }),
     });
     expect(calls.some((call) => pathOf(call.url) === '/v4/tags' && call.method === 'GET')).toBe(false);
+    expect(calls.some((call) => call.method === 'POST' && pathOf(call.url) === '/v4/tags')).toBe(false);
     expect(calls.some((call) => pathOf(call.url) === '/v4/custom_fields')).toBe(false);
   });
 
-  it('creates a missing tag by name and reuses the cached id', async () => {
-    let created = false;
-    install((call) => {
-      const path = pathOf(call.url);
-      if (path === '/v4/custom_fields') return json({ custom_fields: [] });
-      if (path === '/v4/tags' && call.method === 'GET') return json({ tags: [] });
-      if (path === '/v4/tags' && call.method === 'POST') {
-        created = true;
-        return json({ tag: { id: 55, name: 'Money Stories' } });
-      }
-      if (path === '/v4/custom_fields' && call.method === 'POST') {
-        return json({ custom_field: { id: 1, key: call.body?.label, label: call.body?.label } });
-      }
-      if (path === '/v4/subscribers') return json({ subscriber: { id: 7 } });
-      if (path === '/v4/tags/55/subscribers/7') return json({});
-      return json({ error: path }, 500);
-    });
-
-    const result = await tagLeadInKit({
-      email: 'reader@example.com',
-      tagName: 'Money Stories',
-      offerSource: 'money-stories',
-      label: 'MoneyStories',
-      source: source({ src: 'manychat-plan' }),
-    });
-
-    expect(created).toBe(true);
-    expect(result.tagged).toBe(true);
-    expect(result.tagId).toBe(55);
-  });
-
-  it('uses a configured tag id when that tag exists under a different name', async () => {
+  it('tags MoneyStoriesWorkbook and EscapeVelocity by their live ids and does not create tags', async () => {
     const calls = install((call) => {
       const path = pathOf(call.url);
       if (path === '/v4/custom_fields') return json({ custom_fields: FIELD_KEYS.map((key) => ({ key, label: key })) });
-      if (path === '/v4/tags' && call.method === 'GET') {
-        return json({ tags: [{ id: 77, name: 'MS workbook' }] });
-      }
       if (path === '/v4/subscribers') return json({ subscriber: { id: 7 } });
-      if (path === '/v4/tags/77/subscribers/7') return json({});
-      return json({ error: path }, 500);
+      if (path === '/v4/tags/26468791/subscribers/7' || path === '/v4/tags/26468792/subscribers/7') return json({});
+      return json({ error: `${call.method} ${path}` }, 500);
     });
 
-    const result = await tagLeadInKit({
+    const stories = await tagLeadInKit({
       email: 'reader@example.com',
-      tagName: 'Money Stories',
-      legacyTagId: 77,
+      tagName: 'MoneyStoriesWorkbook',
+      tagId: 26468791,
       offerSource: 'money-stories',
       label: 'MoneyStories',
       source: source(),
     });
-
-    expect(result.tagId).toBe(77);
-    expect(calls.some((call) => call.method === 'POST' && pathOf(call.url) === '/v4/tags')).toBe(false);
-  });
-
-  it('follows tag pagination before creating a tag', async () => {
-    install((call) => {
-      const path = pathOf(call.url);
-      if (path === '/v4/custom_fields') return json({ custom_fields: [] });
-      if (path === '/v4/tags' && call.method === 'GET') {
-        const after = new URL(call.url).searchParams.get('after');
-        if (!after) {
-          return json({
-            tags: [{ id: 1, name: 'Other' }],
-            pagination: { has_next_page: true, end_cursor: 'page-2' },
-          });
-        }
-        return json({ tags: [{ id: 88, name: 'Escape Velocity' }] });
-      }
-      if (path === '/v4/custom_fields' && call.method === 'POST') {
-        return json({ custom_field: { key: call.body?.label, label: call.body?.label } });
-      }
-      if (path === '/v4/subscribers') return json({ subscriber: { id: 4 } });
-      if (path === '/v4/tags/88/subscribers/4') return json({});
-      return json({ error: path }, 500);
-    });
-
-    const result = await tagLeadInKit({
+    const escape = await tagLeadInKit({
       email: 'reader@example.com',
-      tagName: 'Escape Velocity',
+      tagName: 'EscapeVelocity',
+      tagId: 26468792,
       offerSource: 'escape-velocity',
       label: 'EscapeVelocity',
       source: source(),
     });
-    expect(result).toMatchObject({ tagged: true, tagId: 88 });
+
+    expect(stories).toMatchObject({ tagged: true, tagId: 26468791 });
+    expect(escape).toMatchObject({ tagged: true, tagId: 26468792 });
+    expect(calls.some((call) => call.method === 'POST' && pathOf(call.url) === '/v4/tags')).toBe(false);
+    expect(calls.some((call) => call.method === 'GET' && pathOf(call.url) === '/v4/tags')).toBe(false);
+  });
+
+  it('logs a missing tag and does not create a replacement', async () => {
+    const calls = install((call) => {
+      const path = pathOf(call.url);
+      if (path === '/v4/custom_fields') return json({ custom_fields: FIELD_KEYS.map((key) => ({ key, label: key })) });
+      if (path === '/v4/subscribers') return json({ subscriber: { id: 7 } });
+      if (path === '/v4/tags/26468791/subscribers/7') return json({ error: 'not found' }, 404);
+      return json({ error: `${call.method} ${path}` }, 500);
+    });
+
+    const result = await tagLeadInKit({
+      email: 'reader@example.com',
+      tagName: 'MoneyStoriesWorkbook',
+      tagId: 26468791,
+      offerSource: 'money-stories',
+      label: 'MoneyStories',
+      source: source(),
+    });
+
+    expect(result).toEqual({ ok: true, subscriberId: 7, tagged: false, tagId: 26468791 });
+    expect(calls.filter((call) => pathOf(call.url) === '/v4/tags' && call.method === 'POST')).toHaveLength(0);
   });
 
   it('logs a tag failure and still returns the subscriber id', async () => {
@@ -204,7 +172,7 @@ describe('tagLeadInKit', () => {
       if (path === '/v4/custom_fields') return json({ custom_fields: [] });
       if (path === '/v4/tags' && call.method === 'GET') return json({ tags: [{ id: 5, name: 'Book Resources' }] });
       if (path === '/v4/subscribers') return json({ subscriber: { id: 15 } });
-      if (path === '/v4/tags/5/subscribers/15') return json({ error: 'nope' }, 500);
+      if (path === '/v4/tags/22420144/subscribers/15') return json({ error: 'nope' }, 500);
       if (path === '/v4/custom_fields' && call.method === 'POST') {
         return json({ custom_field: { key: call.body?.label, label: call.body?.label } });
       }
@@ -214,11 +182,12 @@ describe('tagLeadInKit', () => {
     const result = await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Book Resources',
+      tagId: 22420144,
       offerSource: 'book-resources',
       label: 'Resources',
       source: source(),
     });
-    expect(result).toEqual({ ok: true, subscriberId: 15, tagged: false, tagId: 5 });
+    expect(result).toEqual({ ok: true, subscriberId: 15, tagged: false, tagId: 22420144 });
   });
 
   it('retries subscriber create without custom fields when Kit rejects them', async () => {
@@ -232,14 +201,14 @@ describe('tagLeadInKit', () => {
         subscriberBodies.push(call.body);
         return subscriberBodies.length === 1 ? json({ error: 'unknown field' }, 422) : json({ subscriber: { id: 3 } });
       }
-      if (path === '/v4/tags' && call.method === 'GET') return json({ tags: [{ id: 9, name: 'Free Chapter' }] });
-      if (path === '/v4/tags/9/subscribers/3') return json({});
+      if (path === '/v4/tags/22420114/subscribers/3') return json({});
       return json({ error: path }, 500);
     });
 
     const result = await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Free Chapter',
+      tagId: 22420114,
       offerSource: 'homepage-chapter-one',
       label: 'Homepage',
       source: source({ src: 'ig-chapter' }),
@@ -257,6 +226,7 @@ describe('tagLeadInKit', () => {
     const result = await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Free Chapter',
+      tagId: 22420114,
       offerSource: 'homepage-chapter-one',
       label: 'Homepage',
       source: source({ src: 'ig-chapter' }),
@@ -271,17 +241,17 @@ describe('tagLeadInKit', () => {
     install((call) => {
       const path = pathOf(call.url);
       if (path === '/v4/custom_fields') return json({ custom_fields: [] });
-      if (path === '/v4/tags' && call.method === 'GET') return json({ tags: [{ id: 2, name: 'Free Chapter' }] });
       if (path === '/v4/custom_fields' && call.method === 'POST') {
         return json({ custom_field: { key: call.body?.label, label: call.body?.label } });
       }
       if (path === '/v4/subscribers') return json({ subscriber: { id: 2 } });
-      if (path === '/v4/tags/2/subscribers/2') return json({});
+      if (path === '/v4/tags/22420114/subscribers/2') return json({});
       return json({ error: path }, 500);
     });
     const result = await tagLeadInKit({
       email: 'reader@example.com',
       tagName: 'Free Chapter',
+      tagId: 22420114,
       offerSource: 'homepage-chapter-one',
       label: 'Homepage',
       source: source(),

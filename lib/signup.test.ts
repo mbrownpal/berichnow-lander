@@ -35,6 +35,7 @@ describe('runLeadSignup', () => {
         form: 'free-chapter',
         offerSource: 'homepage-chapter-one',
         tagName: 'Free Chapter',
+        tagId: 22420114,
         source,
         label: 'Homepage',
         requireTag: false,
@@ -58,6 +59,7 @@ describe('runLeadSignup', () => {
         form: 'book-resources',
         offerSource: 'book-resources',
         tagName: 'Book Resources',
+        tagId: 22420144,
         source,
         label: 'Resources',
         requireTag: false,
@@ -90,6 +92,7 @@ describe('runLeadSignup', () => {
         form: 'annual-planning-stack',
         offerSource: 'annual-planning',
         tagName: 'AnnualPlanningStack',
+        tagId: 26461992,
         source,
         label: 'Plan',
         requireTag: true,
@@ -105,6 +108,7 @@ describe('runLeadSignup', () => {
         tagLeadInKit: async (input) => {
           calls.push('kit');
           expect(input.tagName).toBe('AnnualPlanningStack');
+          expect(input.tagId).toBe(26461992);
           expect(input.source.src).toBe('ig-chapter');
           return { ok: true, subscriberId: 4, tagged: false, tagId: null };
         },

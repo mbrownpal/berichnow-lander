@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { emailFromBody, isValidEmail } from './email';
-import { legacyTagIdFor, type LeadFormConfig } from './forms';
+import { tagIdFor, type LeadFormConfig } from './forms';
 import { leadSourceFromRequest, type LeadSource } from './lead-source';
 import { runLeadSignup } from './signup';
 
@@ -35,7 +35,7 @@ export async function handleLeadRequest(
       form: form.id,
       offerSource: form.offerSource,
       tagName: form.tagName,
-      legacyTagId: legacyTagIdFor(form),
+      tagId: tagIdFor(form),
       source,
       label: form.label,
       mirrorFreeChapter: form.mirrorFreeChapter,

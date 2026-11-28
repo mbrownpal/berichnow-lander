@@ -9,10 +9,11 @@ export type LeadFormConfig = {
   id: LeadFormId;
   /** Value written to the existing Kit `rh_source` field and free-chapter `source` column. */
   offerSource: string;
-  /** Exact Kit tag name. Looked up or created; an existing tag id is only a fallback. */
+  /** Exact name of the live Kit tag. The id below is what gets applied. */
   tagName: string;
-  legacyEnv?: string;
-  legacyFallback?: number;
+  /** Env var that overrides defaultTagId. Unset uses the known Kit id. */
+  tagEnv: string;
+  defaultTagId: number;
   label: string;
   /** True when the Kit tag automation is what delivers the asset. */
   requireTag: boolean;
@@ -24,8 +25,8 @@ export const LEAD_FORMS: Record<LeadFormId, LeadFormConfig> = {
     id: 'free-chapter',
     offerSource: 'homepage-chapter-one',
     tagName: 'Free Chapter',
-    legacyEnv: 'KIT_TAG_FREE_CHAPTER',
-    legacyFallback: 22420114,
+    tagEnv: 'KIT_TAG_FREE_CHAPTER',
+    defaultTagId: 22420114,
     label: 'Homepage',
     requireTag: false,
     mirrorFreeChapter: true,
@@ -34,8 +35,8 @@ export const LEAD_FORMS: Record<LeadFormId, LeadFormConfig> = {
     id: 'book-resources',
     offerSource: 'book-resources',
     tagName: 'Book Resources',
-    legacyEnv: 'KIT_TAG_BOOK_RESOURCES',
-    legacyFallback: 22420144,
+    tagEnv: 'KIT_TAG_BOOK_RESOURCES',
+    defaultTagId: 22420144,
     label: 'Resources',
     requireTag: false,
   },
@@ -43,24 +44,26 @@ export const LEAD_FORMS: Record<LeadFormId, LeadFormConfig> = {
     id: 'annual-planning-stack',
     offerSource: 'annual-planning',
     tagName: 'AnnualPlanningStack',
-    legacyEnv: 'KIT_TAG_ANNUAL_PLANNING_STACK',
-    legacyFallback: 26461992,
+    tagEnv: 'KIT_TAG_ANNUAL_PLANNING_STACK',
+    defaultTagId: 26461992,
     label: 'Plan',
     requireTag: true,
   },
   'money-stories': {
     id: 'money-stories',
     offerSource: 'money-stories',
-    tagName: 'Money Stories',
-    legacyEnv: 'KIT_TAG_MONEY_STORIES',
+    tagName: 'MoneyStoriesWorkbook',
+    tagEnv: 'KIT_TAG_MONEY_STORIES',
+    defaultTagId: 26468791,
     label: 'MoneyStories',
     requireTag: true,
   },
   'escape-velocity': {
     id: 'escape-velocity',
     offerSource: 'escape-velocity',
-    tagName: 'Escape Velocity',
-    legacyEnv: 'KIT_TAG_ESCAPE_VELOCITY',
+    tagName: 'EscapeVelocity',
+    tagEnv: 'KIT_TAG_ESCAPE_VELOCITY',
+    defaultTagId: 26468792,
     label: 'EscapeVelocity',
     requireTag: true,
   },
@@ -71,10 +74,8 @@ export const MAGNET_FORMS: Record<string, LeadFormId> = {
   'escape-velocity': 'escape-velocity',
 };
 
-export function legacyTagIdFor(config: LeadFormConfig): number | undefined {
-  if (config.legacyEnv) {
-    const raw = process.env[config.legacyEnv];
-    if (raw && /^[1-9]\d*$/.test(raw)) return Number(raw);
-  }
-  return config.legacyFallback;
+export function tagIdFor(config: LeadFormConfig): number {
+  const raw = process.env[config.tagEnv];
+  if (raw && /^[1-9]\d*$/.test(raw)) return Number(raw);
+  return config.defaultTagId;
 }

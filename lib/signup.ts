@@ -28,7 +28,7 @@ export async function runLeadSignup(
     form: string;
     offerSource: string;
     tagName: string;
-    legacyTagId?: number;
+    tagId: number;
     source: LeadSource;
     label: string;
     mirrorFreeChapter?: boolean;
@@ -60,7 +60,7 @@ export async function runLeadSignup(
     kit = await deps.tagLeadInKit({
       email: input.email,
       tagName: input.tagName,
-      legacyTagId: input.legacyTagId,
+      tagId: input.tagId,
       source: input.source,
       offerSource: input.offerSource,
       label: input.label,

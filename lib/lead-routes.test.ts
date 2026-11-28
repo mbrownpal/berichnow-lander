@@ -57,7 +57,7 @@ afterEach(() => {
   resetKitCache();
 });
 
-function kitFetch(tagName: string, tagId: number) {
+function kitFetch(tagId: number) {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const path = new URL(url).pathname;
@@ -68,9 +68,6 @@ function kitFetch(tagName: string, tagId: number) {
     if (path === '/v4/custom_fields' && method === 'POST') {
       const body = JSON.parse(String(init?.body));
       return Response.json({ custom_field: { key: body.label, label: body.label } });
-    }
-    if (path === '/v4/tags' && method === 'GET') {
-      return Response.json({ tags: [{ id: tagId, name: tagName }] });
     }
     if (path === '/v4/subscribers' && method === 'POST') {
       events.order.push('kit-subscriber');
@@ -88,7 +85,7 @@ function kitFetch(tagName: string, tagId: number) {
 
 describe('lead routes', () => {
   it('delivers the free chapter with Resend before Kit tagging', async () => {
-    kitFetch('Free Chapter', 22420114);
+    kitFetch(22420114);
     const { POST } = await import('@/app/api/subscribe/route');
     const res = await POST(
       request('http://localhost/api/subscribe', {
@@ -161,7 +158,7 @@ describe('lead routes', () => {
   });
 
   it('tags escape velocity and money stories, and rejects an unknown magnet', async () => {
-    kitFetch('Escape Velocity', 15);
+    kitFetch(26468792);
     const { POST } = await import('@/app/api/magnet/subscribe/route');
     const ok = await POST(
       request('http://localhost/api/magnet/subscribe', {
@@ -175,7 +172,7 @@ describe('lead routes', () => {
 
     resetKitCache();
     events.order.length = 0;
-    kitFetch('Money Stories', 16);
+    kitFetch(26468791);
     const stories = await POST(
       request('http://localhost/api/magnet/subscribe', {
         email: 'reader@example.com',

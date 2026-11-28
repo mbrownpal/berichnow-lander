@@ -20,23 +20,12 @@ export type KitTagResult = {
   tagId: number | null;
 };
 
-type KitTag = { id: number; name: string };
 type KitField = { key: string; label: string };
 
-type SchemaCache = {
-  tags: KitTag[] | null;
-  fields: KitField[] | null;
-};
-
-const schema: SchemaCache = { tags: null, fields: null };
-const tagIdByName = new Map<string, number>();
-const resolvingTag = new Map<string, Promise<number | null>>();
+const fieldCache: { fields: KitField[] | null } = { fields: null };
 
 export function resetKitCache() {
-  schema.tags = null;
-  schema.fields = null;
-  tagIdByName.clear();
-  resolvingTag.clear();
+  fieldCache.fields = null;
 }
 
 export function kitApiKey(): string | null {
@@ -92,14 +81,6 @@ async function kitPages(apiKey: string, path: string, collection: string): Promi
   return items;
 }
 
-function parseTag(value: unknown): KitTag | null {
-  if (!value || typeof value !== 'object') return null;
-  const record = value as { id?: unknown; name?: unknown };
-  const id = asId(record.id);
-  if (id == null || typeof record.name !== 'string' || record.name.trim().length === 0) return null;
-  return { id, name: record.name.trim() };
-}
-
 function parseField(value: unknown): KitField | null {
   if (!value || typeof value !== 'object') return null;
   const record = value as { key?: unknown; name?: unknown; label?: unknown };
@@ -109,39 +90,13 @@ function parseField(value: unknown): KitField | null {
   return { key, label };
 }
 
-async function loadTags(apiKey: string): Promise<KitTag[]> {
-  if (schema.tags) return schema.tags;
-  const tags = (await kitPages(apiKey, '/tags', 'tags'))
-    .map(parseTag)
-    .filter((tag): tag is KitTag => tag !== null);
-  schema.tags = tags;
-  for (const tag of tags) tagIdByName.set(tag.name.toLowerCase(), tag.id);
-  return tags;
-}
-
 async function loadFields(apiKey: string): Promise<KitField[]> {
-  if (schema.fields) return schema.fields;
+  if (fieldCache.fields) return fieldCache.fields;
   const fields = (await kitPages(apiKey, '/custom_fields', 'custom_fields'))
     .map(parseField)
     .filter((field): field is KitField => field !== null);
-  schema.fields = fields;
+  fieldCache.fields = fields;
   return fields;
-}
-
-async function createTag(apiKey: string, name: string): Promise<number> {
-  const res = await fetch(`${KIT_API}/tags`, {
-    method: 'POST',
-    headers: headers(apiKey),
-    body: JSON.stringify({ name }),
-  });
-  const text = await responseText(res);
-  if (!res.ok) throw new Error(`create tag ${res.status} ${snippet(text)}`);
-  const data = JSON.parse(text) as { tag?: { id?: unknown }; id?: unknown };
-  const id = asId(data.tag?.id ?? data.id);
-  if (id == null) throw new Error('create tag returned no id');
-  tagIdByName.set(name.toLowerCase(), id);
-  if (schema.tags) schema.tags.push({ id, name });
-  return id;
 }
 
 async function createField(apiKey: string, label: string): Promise<KitField | null> {
@@ -185,78 +140,10 @@ export async function ensureKitFieldKeys(apiKey: string, label: string): Promise
     const created = await createField(apiKey, spec.label);
     if (!created) continue;
     fields.push(created);
-    schema.fields = fields;
+    fieldCache.fields = fields;
     map.set(spec.key, created.key);
   }
   return map;
-}
-
-async function resolveTagId(
-  apiKey: string,
-  tagName: string,
-  legacyTagId: number | undefined,
-  label: string,
-): Promise<number | null> {
-  const cacheKey = tagName.trim().toLowerCase();
-  const cached = tagIdByName.get(cacheKey);
-  if (cached) return cached;
-
-  const pending = resolvingTag.get(cacheKey);
-  if (pending) return pending;
-
-  const work = resolveTagIdUncached(apiKey, tagName, legacyTagId, label).then((id) => {
-    if (id == null) resolvingTag.delete(cacheKey);
-    else tagIdByName.set(cacheKey, id);
-    return id;
-  });
-  resolvingTag.set(cacheKey, work);
-  return work;
-}
-
-async function resolveTagIdUncached(
-  apiKey: string,
-  tagName: string,
-  legacyTagId: number | undefined,
-  label: string,
-): Promise<number | null> {
-  let tags: KitTag[] | null = null;
-  try {
-    tags = await loadTags(apiKey);
-  } catch (error) {
-    console.error(`[${label}] Kit tag list failed:`, error);
-  }
-
-  if (tags) {
-    const byName = tags.find((tag) => tag.name.toLowerCase() === tagName.toLowerCase());
-    if (byName) {
-      if (legacyTagId && byName.id !== legacyTagId) {
-        console.warn(
-          `[${label}] Kit tag "${tagName}" is id ${byName.id}; configured id ${legacyTagId} was not used`,
-        );
-      }
-      return byName.id;
-    }
-    if (legacyTagId) {
-      const byId = tags.find((tag) => tag.id === legacyTagId);
-      if (byId) {
-        console.warn(
-          `[${label}] Kit tag "${tagName}" was not found; using existing tag ${byId.id} ("${byId.name}")`,
-        );
-        return byId.id;
-      }
-    }
-  } else if (legacyTagId) {
-    return legacyTagId;
-  }
-
-  try {
-    const created = await createTag(apiKey, tagName);
-    console.log(`[${label}] Created Kit tag "${tagName}" (${created})`);
-    return created;
-  } catch (error) {
-    console.error(`[${label}] Kit tag create failed for "${tagName}":`, error);
-    return legacyTagId ?? null;
-  }
 }
 
 type SubscriberAttempt = { id: number | null; status: number };
@@ -311,14 +198,14 @@ function translateFields(fields: Record<string, string>, keyMap: Map<string, str
 }
 
 /**
- * Create or update the subscriber, then tag by id.
- * Tag names passed on subscriber create are ignored by Kit, so they are never sent.
- * Failures are logged and returned; this function does not throw.
+ * Create or update the subscriber, then tag by the known tag id.
+ * Tags are never created here. A missing tag is logged and does not throw,
+ * so Resend delivery can still succeed.
  */
 export async function tagLeadInKit(input: {
   email: string;
   tagName: string;
-  legacyTagId?: number;
+  tagId: number;
   source: LeadSource;
   offerSource: string;
   label: string;
@@ -347,26 +234,14 @@ export async function tagLeadInKit(input: {
       return failed;
     }
 
-    let tagId = await resolveTagId(apiKey, input.tagName, input.legacyTagId, input.label);
-    if (tagId == null) {
-      console.error(`[${input.label}] Kit tag "${input.tagName}" could not be resolved`);
-      return { ok: true, subscriberId: created.id, tagged: false, tagId: null };
-    }
-
-    let tagged = await applyTag(apiKey, tagId, created.id);
-    if (!tagged.ok && tagged.status === 404) {
-      console.error(`[${input.label}] Kit tag ${tagId} was not found; creating "${input.tagName}"`);
-      tagIdByName.delete(input.tagName.trim().toLowerCase());
-      resolvingTag.delete(input.tagName.trim().toLowerCase());
-      try {
-        tagId = await createTag(apiKey, input.tagName);
-        tagged = await applyTag(apiKey, tagId, created.id);
-      } catch (error) {
-        console.error(`[${input.label}] Kit tag recreate failed:`, error);
-      }
-    }
+    const tagId = input.tagId;
+    const tagged = await applyTag(apiKey, tagId, created.id);
     if (!tagged.ok) {
-      console.error(`[${input.label}] Kit tagging error:`, tagged.status, snippet(tagged.body));
+      console.error(
+        `[${input.label}] Kit tag ${tagId} (${input.tagName}) was not applied:`,
+        tagged.status,
+        snippet(tagged.body),
+      );
       return { ok: true, subscriberId: created.id, tagged: false, tagId };
     }
 
