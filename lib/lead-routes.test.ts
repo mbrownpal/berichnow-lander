@@ -4,22 +4,33 @@ import { LEAD_SOURCE_COOKIE, emptyLeadSource } from './lead-source';
 import { resetKitCache } from './kit';
 import { resetSupabaseClient } from './leads-store';
 
-const events = vi.hoisted(() => ({ order: [] as string[] }));
+const events = vi.hoisted(() => {
+  const state = {
+    order: [] as string[],
+    eventsSend: 'ok' as 'ok' | 'error' | 'throw',
+    emailsSend: 'ok' as 'ok' | 'error' | 'throw',
+    outcome(channel: 'events' | 'emails') {
+      const mode = channel === 'events' ? state.eventsSend : state.emailsSend;
+      state.order.push(channel === 'events' ? 'resend' : 'resend-email');
+      if (mode === 'throw') throw new Error('resend unavailable');
+      if (mode === 'error') {
+        return {
+          data: null,
+          error: { message: 'Resend rejected the request', name: 'validation_error', statusCode: 422 },
+        };
+      }
+      return channel === 'events'
+        ? { data: { object: 'event', event: 'free_chapter_signup' }, error: null }
+        : { data: { id: 'email' }, error: null };
+    },
+  };
+  return state;
+});
 
 vi.mock('resend', () => ({
   Resend: class {
-    events = {
-      send: async () => {
-        events.order.push('resend');
-        return { data: { id: 'evt' } };
-      },
-    };
-    emails = {
-      send: async () => {
-        events.order.push('resend-email');
-        return { data: { id: 'email' } };
-      },
-    };
+    events = { send: async () => events.outcome('events') };
+    emails = { send: async () => events.outcome('emails') };
   },
 }));
 
@@ -40,6 +51,8 @@ function sourceCookie(partial: Record<string, string>): string {
 
 beforeEach(() => {
   events.order.length = 0;
+  events.eventsSend = 'ok';
+  events.emailsSend = 'ok';
   resetKitCache();
   resetSupabaseClient();
   process.env.KIT_API_KEY = 'kit-test-key';
@@ -188,4 +201,77 @@ describe('lead routes', () => {
     expect(unknown.status).toBe(400);
     expect(await unknown.json()).toEqual({ error: 'Unknown magnet' });
   });
+});
+
+const resendRoutes = [
+  {
+    name: 'free chapter',
+    url: 'http://localhost/api/subscribe',
+    tagId: 22420114,
+    channel: 'eventsSend' as const,
+    post: async (req: NextRequest) => {
+      const { POST } = await import('@/app/api/subscribe/route');
+      return POST(req);
+    },
+  },
+  {
+    name: 'book resources',
+    url: 'http://localhost/api/resources/subscribe',
+    tagId: 22420144,
+    channel: 'emailsSend' as const,
+    post: async (req: NextRequest) => {
+      const { POST } = await import('@/app/api/resources/subscribe/route');
+      return POST(req);
+    },
+  },
+];
+
+function kitTagRejected(tagId: number) {
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = new URL(String(input)).pathname;
+    const method = init?.method ?? 'GET';
+    if (path === '/v4/custom_fields' && method === 'GET') return Response.json({ custom_fields: [] });
+    if (path === '/v4/custom_fields' && method === 'POST') {
+      const body = JSON.parse(String(init?.body));
+      return Response.json({ custom_field: { key: body.label, label: body.label } });
+    }
+    if (path === '/v4/subscribers' && method === 'POST') {
+      events.order.push('kit-subscriber');
+      return Response.json({ subscriber: { id: 42 } });
+    }
+    if (path === `/v4/tags/${tagId}/subscribers/42` && method === 'POST') {
+      events.order.push('kit-tag-failed');
+      return Response.json({ error: 'tag missing' }, { status: 404 });
+    }
+    return Response.json({ error: `${method} ${path}` }, { status: 500 });
+  });
+}
+
+describe('Resend delivery decides chapter and resources', () => {
+  for (const route of resendRoutes) {
+    it(`${route.name}: a Resend error fails the request`, async () => {
+      events[route.channel] = 'error';
+      kitFetch(route.tagId);
+      const res = await route.post(request(route.url, { email: 'reader@example.com' }));
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(await res.json()).toEqual({ error: 'Failed to subscribe. Please try again.' });
+      expect(events.order).toContain('kit-tag');
+    });
+
+    it(`${route.name}: a thrown Resend error fails even when Kit tags the subscriber`, async () => {
+      events[route.channel] = 'throw';
+      kitFetch(route.tagId);
+      const res = await route.post(request(route.url, { email: 'reader@example.com' }));
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(events.order).toContain('kit-tag');
+    });
+
+    it(`${route.name}: Resend success still succeeds when the Kit tag fails`, async () => {
+      kitTagRejected(route.tagId);
+      const res = await route.post(request(route.url, { email: 'reader@example.com' }));
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ success: true });
+      expect(events.order).toContain('kit-tag-failed');
+    });
+  }
 });

@@ -117,4 +117,29 @@ describe('runLeadSignup', () => {
     expect(calls).toEqual(['save', 'deliver', 'kit']);
     expect(result.status).toBe(500);
   });
+
+  it('fails a Resend form when delivery throws even if Kit created the subscriber', async () => {
+    const result = await runLeadSignup(
+      {
+        email: 'reader@example.com',
+        form: 'free-chapter',
+        offerSource: 'homepage-chapter-one',
+        tagName: 'Free Chapter',
+        tagId: 22420114,
+        source,
+        label: 'Homepage',
+        requireTag: false,
+        deliver: async () => {
+          throw new Error('resend rejected');
+        },
+      },
+      {
+        saveLead: async () => true,
+        tagLeadInKit: async () => ({ ok: true, subscriberId: 42, tagged: true, tagId: 22420114 }),
+      },
+    );
+    expect(result.status).toBe(500);
+    expect(result.delivered).toBe(false);
+    expect(result.tagged).toBe(true);
+  });
 });

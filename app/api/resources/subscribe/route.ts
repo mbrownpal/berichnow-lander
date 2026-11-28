@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { Resend } from 'resend';
 import { LEAD_FORMS } from '@/lib/forms';
 import { handleLeadRequest } from '@/lib/lead-route';
+import { assertResendAccepted } from '@/lib/resend-delivery';
 
 export const maxDuration = 30; // seconds
 
@@ -118,13 +119,14 @@ function generateResourcesEmail(): string {
 export async function POST(req: NextRequest) {
   return handleLeadRequest(req, LEAD_FORMS['book-resources'], async (email) => {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
+    const sent = await resend.emails.send({
       from: 'Be Rich Now <mike@mbrown.co>',
       replyTo: 'mike@mbrown.co',
       to: email,
       subject: 'Your Be Rich Now Resources',
       html: generateResourcesEmail(),
     });
+    assertResendAccepted(sent);
     console.log('[Resources] Email sent successfully via Resend');
   });
 }

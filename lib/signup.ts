@@ -19,8 +19,9 @@ export type SignupResult = {
 
 /**
  * Save the lead, deliver the asset, then tag in Kit.
- * `deliver` always runs before Kit. A Kit failure does not skip delivery
- * and does not fail the request when delivery succeeded.
+ * `deliver` always runs before Kit. When delivery is Resend, that call has to
+ * succeed: a thrown error or a rejected send is a failure even if Kit created
+ * the subscriber. A Resend success still returns success when Kit fails.
  */
 export async function runLeadSignup(
   input: {
@@ -70,28 +71,17 @@ export async function runLeadSignup(
   }
 
   const tagged = kit.tagged;
-  if (input.requireTag) {
-    if (!tagged) {
-      return {
-        status: 500,
-        body: { error: 'Failed to subscribe. Please try again.' },
-        saved,
-        delivered,
-        tagged,
-      };
-    }
-    return { status: 200, body: { success: true }, saved, delivered, tagged };
-  }
-
-  if (delivered || kit.subscriberId) {
-    return { status: 200, body: { success: true }, saved, delivered, tagged };
-  }
-
-  return {
+  const failed = {
     status: 500,
     body: { error: 'Failed to subscribe. Please try again.' },
     saved,
     delivered,
     tagged,
   };
+  if (input.deliver && !delivered) return failed;
+  if (input.requireTag && !tagged) return failed;
+  if (input.deliver || tagged) {
+    return { status: 200, body: { success: true }, saved, delivered, tagged };
+  }
+  return failed;
 }
