@@ -2,18 +2,12 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { calculateEscapeVelocity, readEscapeVelocityInputs } from '@/lib/escape-velocity';
 
 export default function EscapeVelocityCalculator() {
   useEffect(() => {
-    // Calculator logic from the robust HTML version
+    // Display only. The shared math lives in lib/escape-velocity.ts.
     const calc = () => {
-      const num = (id: string) => {
-        const el = document.getElementById(id) as HTMLInputElement;
-        if (!el) return 0;
-        const v = parseFloat(String(el.value).replace(/[^0-9.]/g, ''));
-        return isNaN(v) ? 0 : v;
-      };
-
       const money = (n: number) => {
         if (!isFinite(n)) return '—';
         return '$' + Math.round(n).toLocaleString('en-US');
@@ -21,10 +15,12 @@ export default function EscapeVelocityCalculator() {
 
       const moneyShort = (n: number) => {
         if (!isFinite(n)) return '—';
-        if (Math.abs(n) >= 1000000)
-          return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
-        if (Math.abs(n) >= 1000) return '$' + Math.round(n / 1000) + 'k';
-        return '$' + Math.round(n);
+        const sign = n < 0 ? '-' : '';
+        const abs = Math.abs(n);
+        if (abs >= 1000000)
+          return sign + '$' + (abs / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+        if (abs >= 1000) return sign + '$' + Math.round(abs / 1000) + 'k';
+        return sign + '$' + Math.round(abs);
       };
 
       const yearsText = (y: number) => {
@@ -40,25 +36,25 @@ export default function EscapeVelocityCalculator() {
         return wy + ' yr' + (m ? ' ' + m + ' mo' : '');
       };
 
-      const burn = num('burn');
+      const raw = (id: string) =>
+        (document.getElementById(id) as HTMLInputElement | null)?.value ?? '';
+      const result = calculateEscapeVelocity(readEscapeVelocityInputs(raw));
+
       const res = document.getElementById('results');
-      if (burn <= 0) {
+      if (result.idealMonthlySpend <= 0) {
         res?.classList.add('dormant');
         return;
       }
       res?.classList.remove('dormant');
 
-      const mult = num('mult') || 33;
-      const annualBurn = burn * 12;
-      const target = annualBurn * mult;
-
-      const liquid = num('liquid');
-      const retire = num('retire');
-      const cf = num('cashflow');
-      const capCf = cf * 12 * mult;
-      const free = liquid + retire + capCf;
-      const conv = num('biz') + num('re') + num('other');
-      const gap = Math.max(0, target - free);
+      const burn = result.idealMonthlySpend;
+      const annualBurn = result.annualSpend;
+      const target = result.target;
+      const liquid = result.liquid;
+      const retire = result.retirement;
+      const free = result.freedomCapital;
+      const conv = result.convertibleCapital;
+      const gap = result.gap;
 
       const evTarget = document.getElementById('evTarget');
       const evSub = document.getElementById('evSub');
@@ -71,12 +67,10 @@ export default function EscapeVelocityCalculator() {
           money(target) +
           ' working on your behalf.';
 
-      const pFree = Math.min(100, (free / target) * 100);
-      const pConv = Math.min(100 - pFree, (conv / target) * 100);
       const segFree = document.getElementById('segFree') as HTMLElement;
       const segConv = document.getElementById('segConv') as HTMLElement;
-      if (segFree) segFree.style.width = pFree + '%';
-      if (segConv) segConv.style.width = pConv + '%';
+      if (segFree) segFree.style.width = result.freedomShare + '%';
+      if (segConv) segConv.style.width = result.convertibleShare + '%';
 
       const kFree = document.getElementById('kFree');
       const kConv = document.getElementById('kConv');
@@ -85,25 +79,10 @@ export default function EscapeVelocityCalculator() {
       if (kConv) kConv.textContent = moneyShort(conv);
       if (kGap) kGap.textContent = moneyShort(gap);
 
-      // Timeline
-      const income = num('income');
-      const spend = num('spend');
-      const surplus = income - spend;
-      const growth = num('growth') / 100 || 0.08;
-
-      const timeTo = (pv: number, annualAdd: number, target: number, r: number) => {
-        if (pv >= target) return 0;
-        let bal = pv;
-        const mr = Math.pow(1 + r, 1 / 12) - 1;
-        const add = annualAdd / 12;
-        for (let m = 1; m <= 720; m++) {
-          bal = bal * (1 + mr) + add;
-          if (bal >= target) return m / 12;
-        }
-        return Infinity;
-      };
-
-      const yrs = timeTo(free, surplus * 12, target, growth);
+      const income = result.monthlyIncome;
+      const spend = result.monthlySpending;
+      const surplus = result.monthlySurplus;
+      const yrs = result.years;
       const sTime = document.getElementById('sTime');
       const sTimeN = document.getElementById('sTimeN');
       const sSave = document.getElementById('sSave');
