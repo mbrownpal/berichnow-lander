@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { postLead } from '@/lib/lead-source-client';
 
 export default function ResourcesGate() {
   const router = useRouter();
@@ -22,11 +23,7 @@ export default function ResourcesGate() {
     setError('');
 
     try {
-      const res = await fetch('/api/resources/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
+      const res = await postLead('/api/resources/subscribe', { email });
 
       const data = await res.json();
 

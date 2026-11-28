@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { postLead } from '@/lib/lead-source-client';
 
 const GUIDE_URL =
   'https://docs.google.com/document/d/1CTA7e5Bf25S99RKR3yQHBsQOe0zsosw-aQMbva1R2hA/copy';
@@ -25,11 +26,7 @@ export default function AnnualPlanningPage() {
     setError('');
 
     try {
-      const res = await fetch('/api/plan/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
+      const res = await postLead('/api/plan/subscribe', { email });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Something went wrong');
