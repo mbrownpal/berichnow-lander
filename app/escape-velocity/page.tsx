@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { postLead } from '@/lib/lead-source-client';
 
 const CALCULATOR_URL = 'https://www.berichnow.com/magnets/escape-velocity';
 
@@ -24,11 +25,7 @@ export default function EscapeVelocityPage() {
     setError('');
 
     try {
-      const res = await fetch('/api/magnet/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, magnet: 'escape-velocity' }),
-      });
+      const res = await postLead('/api/magnet/subscribe', { email, magnet: 'escape-velocity' });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Something went wrong');

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { postLead } from '@/lib/lead-source-client';
 
 const WORKBOOK_HTML = 'https://www.berichnow.com/magnets/money-stories.html';
 const WORKBOOK_PDF = 'https://www.berichnow.com/magnets/Money-Stories-Workbook.pdf';
@@ -25,11 +26,7 @@ export default function MoneyStoriesPage() {
     setError('');
 
     try {
-      const res = await fetch('/api/magnet/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, magnet: 'money-stories' }),
-      });
+      const res = await postLead('/api/magnet/subscribe', { email, magnet: 'money-stories' });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Something went wrong');

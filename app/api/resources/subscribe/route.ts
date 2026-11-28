@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { Resend } from 'resend';
+import { LEAD_FORMS } from '@/lib/forms';
+import { handleLeadRequest } from '@/lib/lead-route';
 
 export const maxDuration = 30; // seconds
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 function generateResourcesEmail(): string {
   return `
@@ -116,96 +116,15 @@ function generateResourcesEmail(): string {
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const { email } = await req.json();
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
-    }
-
-    const KIT_API_KEY = process.env.KIT_API_KEY;
-    if (!KIT_API_KEY) {
-      console.error('[Resources] KIT_API_KEY not configured');
-      return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-    }
-
-    // Send email via Resend first
-    try {
-      await resend.emails.send({
-        from: 'Be Rich Now <mike@mbrown.co>',
-        replyTo: 'mike@mbrown.co',
-        to: email,
-        subject: 'Your Be Rich Now Resources',
-        html: generateResourcesEmail(),
-      });
-      console.log('[Resources] Email sent successfully via Resend');
-    } catch (emailError) {
-      console.error('[Resources] Resend email error:', emailError);
-      // Don't fail the whole flow if email fails - continue with Kit tagging
-    }
-
-    // Create subscriber with custom field for tracking
-    const kitResponse = await fetch('https://api.kit.com/v4/subscribers', {
-      method: 'POST',
-      headers: {
-        'X-Kit-Api-Key': KIT_API_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email_address: email,
-        fields: {
-          rh_source: 'book-resources',
-        },
-      }),
+  return handleLeadRequest(req, LEAD_FORMS['book-resources'], async (email) => {
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    await resend.emails.send({
+      from: 'Be Rich Now <mike@mbrown.co>',
+      replyTo: 'mike@mbrown.co',
+      to: email,
+      subject: 'Your Be Rich Now Resources',
+      html: generateResourcesEmail(),
     });
-
-    if (!kitResponse.ok) {
-      const errorData = await kitResponse.json();
-      console.error('[Resources] Kit API error:', errorData);
-      return NextResponse.json(
-        { error: 'Failed to subscribe. Please try again.' },
-        { status: 500 }
-      );
-    }
-
-    const kitData = await kitResponse.json();
-    const subscriberId = kitData.subscriber?.id;
-    console.log('[Resources] Kit subscriber created:', email, 'ID:', subscriberId);
-
-    // Tag the subscriber with 'Book Resources' tag (ID: 22420144).
-    // Kit ignores a tags array on subscriber create, so apply the tag in a second request.
-    if (subscriberId) {
-      try {
-        const tagId = 22420144; // 'Book Resources' tag
-        const tagResponse = await fetch(
-          `https://api.kit.com/v4/tags/${tagId}/subscribers/${subscriberId}`,
-          {
-            method: 'POST',
-            headers: {
-              'X-Kit-Api-Key': KIT_API_KEY,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({}),
-          }
-        );
-        if (!tagResponse.ok) {
-          const tagErrorData = await tagResponse.text();
-          console.error('[Resources] Kit tagging error:', tagResponse.status, tagErrorData);
-        } else {
-          console.log('[Resources] Kit subscriber tagged with: Book Resources');
-        }
-      } catch (tagError) {
-        console.error('[Resources] Kit tagging error:', tagError);
-        // Non-critical - subscriber was created; still return success
-      }
-    }
-
-    return NextResponse.json({ success: true, subscriber: kitData });
-  } catch (error) {
-    console.error('[Resources] Subscribe error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to subscribe' },
-      { status: 500 }
-    );
-  }
+    console.log('[Resources] Email sent successfully via Resend');
+  });
 }

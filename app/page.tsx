@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { postLead } from '@/lib/lead-source-client';
 
 const LAUNCH_AT = Date.parse('2026-12-15T07:00:00.000Z');
 
@@ -91,11 +92,7 @@ export default function Home() {
     setError('');
 
     try {
-      const response = await fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
+      const response = await postLead('/api/subscribe', { email });
 
       if (!response.ok) {
         throw new Error('Subscription failed');
