@@ -27,7 +27,7 @@ export function StoreSignup() {
   };
 
   return (
-    <section className="store-signup" aria-labelledby="store-signup-heading">
+    <section className="store-signup" id="notify" aria-labelledby="store-signup-heading">
       <h2 id="store-signup-heading">
         Get the <em>first chapter</em> free.
       </h2>
