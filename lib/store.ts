@@ -1,12 +1,15 @@
 /**
  * Author-store catalog for Be Rich Now.
  *
- * Every format lives here. `mode` decides how a buy button behaves:
+ * Every format lives here. Drop a product `url` on a format and the store
+ * button becomes that link. Until then, the button joins the existing list.
+ *
+ * `mode` decides how a buy button behaves once a format can be purchased:
  * - `external` sends the buyer to `url` (Amazon, Audible, and so on).
  * - `direct` is the slot for on-site checkout: BookFunnel for digital,
  *   print-on-demand for print, Shopify/Stripe for payment, and capturing
- *   the buyer email and purchase. Direct checkout is not built yet.
- * A format with no url is not for sale and renders "Available Dec 15".
+ *   the buyer email and purchase. Direct checkout is not built yet, so a
+ *   direct format uses the list signup instead of a dead control.
  */
 
 export type CheckoutMode = 'external' | 'direct';
@@ -16,6 +19,8 @@ export type BookFormatId = 'kindle' | 'paperback' | 'hardcover' | 'audiobook';
 export type BookFormat = {
   id: BookFormatId;
   name: string;
+  /** One line under the format picker. Facts only. */
+  summary: string;
   /** Storefront that sells this format, when one is known. */
   retailer?: string;
   /** Display price, only when it is already known. */
@@ -43,7 +48,8 @@ export const BOOK = {
 
 export const STORE_PATH = '/store';
 export const STORE_URL = 'https://www.berichnow.com/store';
-export const UNAVAILABLE_LABEL = 'Available Dec 15';
+export const NOTIFY_LABEL = 'Get notified Dec 15';
+export const NOTIFY_HREF = '#notify';
 
 /** Same first-chapter route and Kit list the homepage already uses. */
 export const CHAPTER_SIGNUP_PATH = '/api/subscribe';
@@ -53,6 +59,7 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'kindle',
     name: 'Kindle',
+    summary: 'Kindle edition on Amazon',
     retailer: 'Amazon',
     url: 'https://www.amazon.com/dp/B0H98BXCQV',
     mode: 'external',
@@ -60,41 +67,61 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'paperback',
     name: 'Paperback',
+    summary: 'Paperback. December 15.',
     mode: 'external',
   },
   {
     id: 'hardcover',
     name: 'Hardcover',
+    summary: 'Hardcover. December 15.',
     mode: 'external',
   },
   {
     id: 'audiobook',
     name: 'Audiobook',
+    summary: 'Audiobook on Audible, $18.99. December 15.',
     retailer: 'Audible',
     price: '$18.99',
     mode: 'external',
   },
 ];
 
-export type FormatPurchase =
-  | { state: 'external'; href: string; label: string }
-  | { state: 'unavailable'; label: typeof UNAVAILABLE_LABEL }
-  | { state: 'direct'; formatId: BookFormatId };
+export type FormatAction =
+  | { kind: 'buy'; href: string; label: string }
+  | { kind: 'notify'; href: typeof NOTIFY_HREF; label: typeof NOTIFY_LABEL };
 
-export function formatDetail(format: BookFormat): string | null {
-  const parts = [format.retailer, format.price].filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? parts.join(' · ') : null;
-}
+const notifyAction: FormatAction = {
+  kind: 'notify',
+  href: NOTIFY_HREF,
+  label: NOTIFY_LABEL,
+};
 
-export function formatPurchase(format: BookFormat): FormatPurchase {
+export function formatAction(format: BookFormat): FormatAction {
   if (format.mode === 'direct') {
-    return { state: 'direct', formatId: format.id };
+    return notifyAction;
   }
   if (format.url) {
     const label = format.retailer ? `Buy on ${format.retailer}` : `Buy ${format.name}`;
-    return { state: 'external', href: format.url, label };
+    return { kind: 'buy', href: format.url, label };
   }
-  return { state: 'unavailable', label: UNAVAILABLE_LABEL };
+  return notifyAction;
+}
+
+export type SecondaryLink = {
+  href: string;
+  label: string;
+  external: boolean;
+};
+
+export function secondaryLink(format: BookFormat): SecondaryLink {
+  if (format.url) {
+    return { href: NOTIFY_HREF, label: 'Read the first chapter', external: false };
+  }
+  const kindle = FORMATS.find((item) => item.id === 'kindle' && item.url);
+  if (kindle?.url) {
+    return { href: kindle.url, label: 'Buy the Kindle edition', external: true };
+  }
+  return { href: NOTIFY_HREF, label: 'Read the first chapter', external: false };
 }
 
 export function missingFormatUrls(): BookFormat[] {
