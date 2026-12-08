@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { postLead } from '@/lib/lead-source-client';
+import { homepageBuyLinks } from '@/lib/store';
 
 const LAUNCH_AT = Date.parse('2026-12-15T07:00:00.000Z');
 
@@ -248,6 +249,34 @@ export default function Home() {
           letter-spacing: 0.22em;
           text-transform: uppercase;
           color: var(--copper);
+        }
+
+        .buy-links {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+          width: min(320px, 100%);
+          margin: 4px auto 22px;
+        }
+
+        .buy-links a {
+          display: block;
+          padding: 12px 16px;
+          border-radius: 1px;
+          background: linear-gradient(135deg, #b87333 0%, #c4956a 100%);
+          color: #1a1815;
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          letter-spacing: 0.14em;
+          line-height: 1.3;
+          text-align: center;
+          text-decoration: none;
+          text-transform: uppercase;
+        }
+
+        .buy-links a:hover {
+          background: linear-gradient(135deg, #c4956a 0%, #d4a97a 100%);
         }
 
         .launch-note {
@@ -614,7 +643,8 @@ export default function Home() {
             font-size: 48px;
           }
           .countdown,
-          .launch-note {
+          .launch-note,
+          .buy-links {
             margin-left: 0;
             margin-right: auto;
           }
@@ -754,6 +784,13 @@ export default function Home() {
             </h1>
             <p className="subtitle">How to want everything you have.</p>
             <LaunchCountdown />
+            <nav className="buy-links" aria-label="Buy on Amazon">
+              {homepageBuyLinks().map((format) => (
+                <a key={format.id} href={format.url} target="_blank" rel="noopener noreferrer">
+                  {format.name} — Buy on Amazon
+                </a>
+              ))}
+            </nav>
             <p className="launch-note">
               The first chapter is free right now. When the book goes live on December 15, the people on this list get in first, with access nobody else gets.
             </p>
