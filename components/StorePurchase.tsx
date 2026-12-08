@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { formatAction, secondaryLink, type BookFormat } from '@/lib/store';
+import { DEFAULT_FORMAT_ID, formatAction, secondaryLink, type BookFormat } from '@/lib/store';
 
 export function StorePurchase({ formats }: { formats: readonly BookFormat[] }) {
-  const initial = formats.find((format) => format.url)?.id ?? formats[0]?.id;
+  const initial =
+    formats.find((format) => format.id === DEFAULT_FORMAT_ID)?.id ??
+    formats.find((format) => format.url)?.id ??
+    formats[0]?.id;
   const [selectedId, setSelectedId] = useState(initial);
   const selected = formats.find((format) => format.id === selectedId) ?? formats[0];
 

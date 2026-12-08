@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOOK,
+  DEFAULT_FORMAT_ID,
   FORMATS,
   NOTIFY_HREF,
   NOTIFY_LABEL,
   formatAction,
+  homepageBuyLinks,
   missingFormatUrls,
   secondaryLink,
 } from './store';
 
 const kindleUrl = 'https://www.amazon.com/dp/B0H98BXCQV';
+const hardcoverUrl = 'https://www.amazon.com/dp/1966372566';
 
 describe('store formats', () => {
   it('keeps every format in one catalog, external until checkout exists', () => {
@@ -36,11 +39,22 @@ describe('store formats', () => {
       label: 'Buy on Amazon',
     });
 
-    expect(missingFormatUrls().map((format) => format.id)).toEqual([
-      'paperback',
-      'hardcover',
-      'audiobook',
-    ]);
+    const hardcover = FORMATS.find((format) => format.id === 'hardcover');
+    expect(hardcover).toMatchObject({
+      retailer: 'Amazon',
+      price: '$29.99',
+      url: hardcoverUrl,
+      summary: 'Hardcover on Amazon, $29.99. Preorder.',
+    });
+    expect(formatAction(hardcover!)).toEqual({
+      kind: 'buy',
+      href: hardcoverUrl,
+      label: 'Buy on Amazon',
+    });
+    expect(DEFAULT_FORMAT_ID).toBe('hardcover');
+    expect(homepageBuyLinks().map((format) => format.id)).toEqual(['hardcover', 'kindle']);
+
+    expect(missingFormatUrls().map((format) => format.id)).toEqual(['paperback', 'audiobook']);
     for (const format of missingFormatUrls()) {
       expect(formatAction(format)).toEqual({
         kind: 'notify',

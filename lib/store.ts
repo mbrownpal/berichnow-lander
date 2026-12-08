@@ -48,6 +48,7 @@ export const BOOK = {
 
 export const STORE_PATH = '/store';
 export const STORE_URL = 'https://www.berichnow.com/store';
+export const DEFAULT_FORMAT_ID: BookFormatId = 'hardcover';
 export const NOTIFY_LABEL = 'Get notified Dec 15';
 export const NOTIFY_HREF = '#notify';
 
@@ -73,7 +74,10 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'hardcover',
     name: 'Hardcover',
-    summary: 'Hardcover. December 15.',
+    summary: 'Hardcover on Amazon, $29.99. Preorder.',
+    retailer: 'Amazon',
+    price: '$29.99',
+    url: 'https://www.amazon.com/dp/1966372566', // ISBN 9781966372561
     mode: 'external',
   },
   {
@@ -126,4 +130,11 @@ export function secondaryLink(format: BookFormat): SecondaryLink {
 
 export function missingFormatUrls(): BookFormat[] {
   return FORMATS.filter((format) => !format.url);
+}
+
+/** Formats with a live Amazon listing, hardcover first. */
+export function homepageBuyLinks(): BookFormat[] {
+  return ['hardcover', 'kindle']
+    .map((id) => FORMATS.find((format) => format.id === id))
+    .filter((format): format is BookFormat => Boolean(format?.url));
 }
