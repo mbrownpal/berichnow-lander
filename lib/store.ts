@@ -83,9 +83,9 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'audiobook',
     name: 'Audiobook',
-    summary: 'Audiobook on Audible, $18.99. December 15.',
+    summary: 'Audiobook on Audible. December 15.',
     retailer: 'Audible',
-    price: '$18.99',
+    url: 'https://www.audible.com/pd/Be-Rich-Now-Audiobook/B0HTT8VRGB',
     mode: 'external',
   },
 ];

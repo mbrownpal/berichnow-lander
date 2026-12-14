@@ -54,7 +54,7 @@ describe('store formats', () => {
     expect(DEFAULT_FORMAT_ID).toBe('hardcover');
     expect(homepageBuyLinks().map((format) => format.id)).toEqual(['hardcover', 'kindle']);
 
-    expect(missingFormatUrls().map((format) => format.id)).toEqual(['paperback', 'audiobook']);
+    expect(missingFormatUrls().map((format) => format.id)).toEqual(['paperback']);
     for (const format of missingFormatUrls()) {
       expect(formatAction(format)).toEqual({
         kind: 'notify',
@@ -86,10 +86,19 @@ describe('store formats', () => {
     });
   });
 
-  it('shows the known audiobook price and retailer in its one line', () => {
+  it('links the audiobook to Audible and shows no audiobook price', () => {
     const audiobook = FORMATS.find((format) => format.id === 'audiobook');
-    expect(audiobook).toMatchObject({ retailer: 'Audible', price: '$18.99' });
-    expect(audiobook?.summary).toBe('Audiobook on Audible, $18.99. December 15.');
+    expect(audiobook).toMatchObject({
+      retailer: 'Audible',
+      url: 'https://www.audible.com/pd/Be-Rich-Now-Audiobook/B0HTT8VRGB',
+    });
+    expect(audiobook?.price).toBeUndefined();
+    expect(audiobook?.summary).toBe('Audiobook on Audible. December 15.');
+    expect(formatAction(audiobook!)).toEqual({
+      kind: 'buy',
+      href: 'https://www.audible.com/pd/Be-Rich-Now-Audiobook/B0HTT8VRGB',
+      label: 'Buy on Audible',
+    });
     expect(FORMATS.find((format) => format.id === 'paperback')?.summary).toBe('Paperback. December 15.');
   });
 
