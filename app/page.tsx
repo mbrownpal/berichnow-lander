@@ -776,9 +776,6 @@ export default function Home() {
                 Buy on Amazon
               </a>
             </nav>
-            <p className="launch-note">
-              The book is out now. The first chapter is free right now.
-            </p>
             <div className="author">
               <span className="by">A book by</span>Michael Winslow Brown
             </div>
