@@ -1,85 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { postLead } from '@/lib/lead-source-client';
-import { homepageBuyLinks } from '@/lib/store';
-
-const LAUNCH_AT = Date.parse('2026-12-15T07:00:00.000Z');
-
-type Remaining = {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-};
-
-function remainingUntil(now: number): Remaining | 'live' {
-  const diff = LAUNCH_AT - now;
-  if (diff <= 0) return 'live';
-
-  const totalSeconds = Math.floor(diff / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60,
-  };
-}
-
-function pad(value: number) {
-  return String(value).padStart(2, '0');
-}
-
-function LaunchCountdown() {
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    let intervalId = 0;
-    const tick = () => setNow(Date.now());
-    tick();
-    const timeoutId = window.setTimeout(() => {
-      tick();
-      intervalId = window.setInterval(tick, 1000);
-    }, 1000 - (Date.now() % 1000));
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      window.clearInterval(intervalId);
-    };
-  }, []);
-
-  const parts = now === null ? null : remainingUntil(now);
-
-  if (parts === 'live') {
-    return <p className="countdown-live">Be Rich Now is live.</p>;
-  }
-
-  const units = [
-    { label: 'Days', value: parts ? pad(parts.days) : '00' },
-    { label: 'Hours', value: parts ? pad(parts.hours) : '00' },
-    { label: 'Minutes', value: parts ? pad(parts.minutes) : '00' },
-    { label: 'Seconds', value: parts ? pad(parts.seconds) : '00' },
-  ];
-
-  return (
-    <div
-      className={parts ? 'countdown' : 'countdown is-pending'}
-      role="timer"
-      aria-label={
-        parts
-          ? `${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, and ${parts.seconds} seconds until December 15, 2026`
-          : 'Countdown to December 15, 2026'
-      }
-    >
-      {units.map((unit) => (
-        <div className="unit" key={unit.label}>
-          <span className="num">{unit.value}</span>
-          <span className="unit-label">{unit.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function Home() {
   const [email, setEmail] = useState('');
@@ -130,6 +52,65 @@ export default function Home() {
               rgba(0, 0, 0, 0.45) 0%,
               rgba(0, 0, 0, 0) 60%
             );
+        }
+
+        .avail-banner {
+          position: relative;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 8px 22px;
+          padding: 12px 24px;
+          background: linear-gradient(90deg, #b87333 0%, #c4956a 50%, #b87333 100%);
+          color: #1a1815;
+          text-align: center;
+        }
+
+        .avail-banner p {
+          margin: 0;
+          font-family: var(--font-mono);
+          font-size: 12px;
+          font-weight: 500;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          line-height: 1.4;
+        }
+
+        .avail-banner a {
+          display: inline-block;
+          padding: 7px 16px;
+          border: 1px solid #1a1815;
+          border-radius: 1px;
+          color: #1a1815;
+          font-family: var(--font-mono);
+          font-size: 11px;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          text-decoration: none;
+          line-height: 1.3;
+          transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .avail-banner a:hover {
+          background: #1a1815;
+          color: #e8e0d4;
+        }
+
+        @media (max-width: 640px) {
+          .avail-banner {
+            padding: 10px 16px;
+            gap: 8px 14px;
+          }
+          .avail-banner p {
+            font-size: 10.5px;
+            letter-spacing: 0.16em;
+          }
+          .avail-banner a {
+            padding: 6px 12px;
+            font-size: 10px;
+          }
         }
 
         .wrap {
@@ -772,27 +753,31 @@ export default function Home() {
         }
       `}</style>
 
+      <div className="avail-banner">
+        <p>Be Rich Now is available now</p>
+        <a href="https://www.amazon.com/dp/B0H98BXCQV" target="_blank" rel="noopener noreferrer">
+          Buy on Amazon
+        </a>
+      </div>
+
       <div className="wrap">
         <header className="hero">
           <div className="hero-copy">
             <div className="label">
               <span className="bar"></span>
-              <span>Launches December 15, 2026</span>
+              <span>Available now</span>
             </div>
             <h1 className="title">
               Be <em>Rich</em> Now
             </h1>
             <p className="subtitle">How to want everything you have.</p>
-            <LaunchCountdown />
             <nav className="buy-links" aria-label="Buy on Amazon">
-              {homepageBuyLinks().map((format) => (
-                <a key={format.id} href={format.url} target="_blank" rel="noopener noreferrer">
-                  {format.name} — Buy on Amazon
-                </a>
-              ))}
+              <a href="https://www.amazon.com/dp/B0H98BXCQV" target="_blank" rel="noopener noreferrer">
+                Buy on Amazon
+              </a>
             </nav>
             <p className="launch-note">
-              The first chapter is free right now. When the book goes live on December 15, the people on this list get in first, with access nobody else gets.
+              The book is out now. The first chapter is free right now.
             </p>
             <div className="author">
               <span className="by">A book by</span>Michael Winslow Brown
@@ -878,13 +863,13 @@ export default function Home() {
             {error && <p className="error-message">{error}</p>}
 
             <p className="fineprint">
-              Chapter one hits your inbox today. On December 15 you get exclusive early access. No spam.
+              Chapter one hits your inbox today. No spam.
             </p>
           </div>
         </section>
 
         <section className="secondary">
-          <p className="heading">Can't wait for the book?</p>
+          <p className="heading">Want to see where you stand?</p>
           <p className="body">
             The Freedom Audit is the companion tool that maps where you actually stand across the
             six dimensions of a rich life. 30–45 minutes. Radically honest. The results will show

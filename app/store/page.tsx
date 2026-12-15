@@ -1,6 +1,6 @@
 import { StorePurchase } from '@/components/StorePurchase';
 import { StoreSignup } from '@/components/StoreSignup';
-import { BOOK, FORMATS } from '@/lib/store';
+import { BOOK } from '@/lib/store';
 import './store.css';
 
 export default function StorePage() {
@@ -26,7 +26,7 @@ export default function StorePage() {
             </h1>
             <p className="store-subtitle">{BOOK.subtitle}</p>
             <p className="store-description">{BOOK.description}</p>
-            <StorePurchase formats={FORMATS} />
+            <StorePurchase />
             <StoreSignup />
           </div>
         </div>

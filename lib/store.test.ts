@@ -8,6 +8,8 @@ import {
   formatAction,
   homepageBuyLinks,
   missingFormatUrls,
+  STORE_BUY_HREF,
+  STORE_BUY_LABEL,
   secondaryLink,
 } from './store';
 
@@ -54,7 +56,7 @@ describe('store formats', () => {
     expect(DEFAULT_FORMAT_ID).toBe('hardcover');
     expect(homepageBuyLinks().map((format) => format.id)).toEqual(['hardcover', 'kindle']);
 
-    expect(missingFormatUrls().map((format) => format.id)).toEqual(['paperback']);
+    expect(missingFormatUrls().map((format) => format.id)).toEqual([]);
     for (const format of missingFormatUrls()) {
       expect(formatAction(format)).toEqual({
         kind: 'notify',
@@ -99,7 +101,17 @@ describe('store formats', () => {
       href: 'https://www.audible.com/pd/Be-Rich-Now-Audiobook/B0HTT8VRGB',
       label: 'Buy on Audible',
     });
-    expect(FORMATS.find((format) => format.id === 'paperback')?.summary).toBe('Paperback. December 15.');
+    expect(FORMATS.find((format) => format.id === 'paperback')).toMatchObject({
+      retailer: 'Amazon',
+      url: 'https://www.amazon.com/dp/196637254X',
+      summary: 'Paperback on Amazon',
+    });
+  });
+
+  it('gives the store one Buy on Amazon button to the paperback listing', () => {
+    expect(STORE_BUY_LABEL).toBe('Buy on Amazon');
+    expect(STORE_BUY_HREF).toBe('https://www.amazon.com/dp/196637254X');
+
   });
 
   it('points the Kindle secondary link at the chapter signup', () => {

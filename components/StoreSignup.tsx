@@ -57,7 +57,7 @@ export function StoreSignup() {
         </p>
       ) : null}
       <p className="store-fineprint">
-        Chapter one hits your inbox today. On December 15 you get exclusive early access. No spam.
+        Chapter one hits your inbox today. No spam.
       </p>
     </section>
   );

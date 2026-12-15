@@ -49,6 +49,13 @@ export const BOOK = {
 export const STORE_PATH = '/store';
 export const STORE_URL = 'https://www.berichnow.com/store';
 export const DEFAULT_FORMAT_ID: BookFormatId = 'hardcover';
+/**
+ * The store's single buy button (Mike, Dec 14, 2026). Opens the Amazon
+ * paperback listing, ISBN 9781966372547, which is in stock.
+ */
+export const STORE_BUY_LABEL = 'Buy on Amazon';
+export const STORE_BUY_HREF = 'https://www.amazon.com/dp/196637254X';
+
 export const NOTIFY_LABEL = 'Get notified Dec 15';
 export const NOTIFY_HREF = '#notify';
 
@@ -68,7 +75,9 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'paperback',
     name: 'Paperback',
-    summary: 'Paperback. December 15.',
+    summary: 'Paperback on Amazon',
+    retailer: 'Amazon',
+    url: 'https://www.amazon.com/dp/196637254X', // ISBN 9781966372547
     mode: 'external',
   },
   {

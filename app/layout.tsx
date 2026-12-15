@@ -6,7 +6,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Be Rich Now',
   description:
-    'How to want everything you have. Launches December 15, 2026. The first chapter is free.',
+    'How to want everything you have. Available now. The first chapter is free.',
 };
 
 export default function RootLayout({
