@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import KickstarterPage from './KickstarterPage';
+import { STORE_URL } from '@/lib/store';
 
 export const metadata: Metadata = {
   title: 'Be Rich Now: How to Want Everything You Have',
-  description: 'Funded in under 24 hours on Kickstarter.',
+  description: 'Be Rich Now is available now.',
   openGraph: {
     title: 'Be Rich Now: How to Want Everything You Have',
-    description: 'Funded in under 24 hours on Kickstarter.',
+    description: 'Be Rich Now is available now.',
     type: 'website',
   },
 };
 
 export default function Page() {
-  const KICKSTARTER_URL = process.env.NEXT_PUBLIC_KICKSTARTER_URL || "https://www.kickstarter.com/projects/REPLACE-WITH-SLUG";
-
-  return <KickstarterPage kickstarterUrl={KICKSTARTER_URL} />;
+  return <KickstarterPage storeUrl={STORE_URL} />;
 }

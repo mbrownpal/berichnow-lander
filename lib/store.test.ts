@@ -46,7 +46,7 @@ describe('store formats', () => {
       retailer: 'Amazon',
       price: '$29.99',
       url: hardcoverUrl,
-      summary: 'Hardcover on Amazon, $29.99. Preorder.',
+      summary: 'Hardcover on Amazon, $29.99.',
     });
     expect(formatAction(hardcover!)).toEqual({
       kind: 'buy',

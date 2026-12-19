@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 
 interface KickstarterPageProps {
-  kickstarterUrl: string;
+  storeUrl: string;
 }
 
-export default function KickstarterPage({ kickstarterUrl }: KickstarterPageProps) {
+export default function KickstarterPage({ storeUrl }: KickstarterPageProps) {
   useEffect(() => {
     // Sticky CTA scroll behavior
     const sticky = document.getElementById('sticky');
@@ -23,11 +23,11 @@ export default function KickstarterPage({ kickstarterUrl }: KickstarterPageProps
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleKickstarterClick = (placement: string) => {
+  const handleStoreClick = (placement: string) => {
     // Track with Meta Pixel
     if (typeof window !== 'undefined' && (window as any).fbq) {
       (window as any).fbq('track', 'Lead', { 
-        content_name: 'kickstarter_click', 
+        content_name: 'store_click', 
         placement 
       });
     }
@@ -344,20 +344,18 @@ export default function KickstarterPage({ kickstarterUrl }: KickstarterPageProps
 
         <div className="cta-block fade d3">
           <a 
-            href={kickstarterUrl} 
+            href={storeUrl} 
             className="btn" 
-            target="_blank" 
-            rel="noopener"
-            onClick={() => handleKickstarterClick('hero')}
+            onClick={() => handleStoreClick('hero')}
           >
-            Preorder on Kickstarter
+            Get Be Rich Now
           </a>
-          <p className="btn-note">The campaign closes September 17</p>
+          <p className="btn-note">Available now</p>
         </div>
       </header>
 
       <div className="book fade d4">
-        <img src="/assets/be-rich-now-cover.jpg" alt="Be Rich Now by Michael Winslow Brown" />
+        <img src="/be-rich-now-cover-new.jpg" alt="Be Rich Now by Michael Winslow Brown" />
       </div>
 
       <main className="wrap">
@@ -376,18 +374,16 @@ export default function KickstarterPage({ kickstarterUrl }: KickstarterPageProps
 
           <div className="proof">
             <p className="kicker">Why now</p>
-            <p>The goal was twenty thousand dollars across thirty days, and readers cleared it in less than one. Backing the campaign puts an early copy in your hands this fall and helps carry the book into rooms it would not otherwise reach.</p>
+            <p>The goal was twenty thousand dollars across thirty days, and readers cleared it in less than one. Be Rich Now is available now.</p>
             <div className="cta-block">
               <a 
-                href={kickstarterUrl} 
+                href={storeUrl} 
                 className="btn" 
-                target="_blank" 
-                rel="noopener"
-                onClick={() => handleKickstarterClick('footer')}
+                onClick={() => handleStoreClick('footer')}
               >
-                Preorder on Kickstarter
+                Get Be Rich Now
               </a>
-              <p className="btn-note">One click to the campaign page</p>
+              <p className="btn-note">Get the book at berichnow.com/store</p>
             </div>
           </div>
         </div>
@@ -399,13 +395,11 @@ export default function KickstarterPage({ kickstarterUrl }: KickstarterPageProps
 
       <div className="sticky" id="sticky">
         <a 
-          href={kickstarterUrl} 
+          href={storeUrl} 
           className="btn" 
-          target="_blank" 
-          rel="noopener"
-          onClick={() => handleKickstarterClick('sticky')}
+          onClick={() => handleStoreClick('sticky')}
         >
-          Preorder on Kickstarter
+          Get Be Rich Now
         </a>
       </div>
     </>
