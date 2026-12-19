@@ -83,7 +83,7 @@ export const FORMATS: readonly BookFormat[] = [
   {
     id: 'hardcover',
     name: 'Hardcover',
-    summary: 'Hardcover on Amazon, $29.99. Preorder.',
+    summary: 'Hardcover on Amazon, $29.99.',
     retailer: 'Amazon',
     price: '$29.99',
     url: 'https://www.amazon.com/dp/1966372566', // ISBN 9781966372561

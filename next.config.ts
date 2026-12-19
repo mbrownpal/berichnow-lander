@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
         destination: '/store',
         permanent: false,
       },
+      {
+        source: '/kickstarter-temp',
+        destination: '/store',
+        permanent: false,
+      },
+      {
+        source: '/kickstarter-temp.html',
+        destination: '/store',
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
