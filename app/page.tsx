@@ -363,6 +363,69 @@ export default function Home() {
           opacity: 0.85;
         }
 
+        .press-mention {
+          max-width: 620px;
+          margin: 0 auto;
+          padding: 36px 32px 28px;
+          text-align: center;
+          border-top: 1px solid var(--divider);
+        }
+
+        .press-mention p {
+          margin: 0;
+        }
+
+        .press-mention .press-eyebrow {
+          margin: 0 0 16px;
+          font-family: var(--font-mono);
+          font-size: 11px;
+          font-weight: 400;
+          letter-spacing: 0.32em;
+          text-transform: uppercase;
+          color: var(--copper);
+        }
+
+        .press-mention .press-link {
+          display: inline;
+          font-family: var(--font-display);
+          font-style: italic;
+          font-weight: 400;
+          font-size: clamp(20px, 2.1vw, 24px);
+          line-height: 1.4;
+          letter-spacing: -0.005em;
+          color: var(--text-primary);
+          text-decoration: none;
+          border-bottom: 1px solid rgba(184, 115, 51, 0.35);
+          padding-bottom: 2px;
+          transition: color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .press-mention .press-link:hover {
+          color: var(--rosegold);
+          border-bottom-color: var(--copper);
+        }
+
+        .press-mention .press-quote {
+          margin: 20px auto 0;
+          max-width: 540px;
+          font-family: var(--font-body);
+          font-style: italic;
+          font-size: 19px;
+          line-height: 1.55;
+          color: var(--text-subtle);
+        }
+
+        .press-mention .press-attr {
+          display: block;
+          margin-top: 8px;
+          font-family: var(--font-mono);
+          font-style: normal;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: var(--text-subtle);
+        }
+
         .col {
           max-width: 620px;
           margin: 0 auto;
@@ -642,6 +705,9 @@ export default function Home() {
           .hero-pq q {
             font-size: 28px;
           }
+          .press-mention {
+            padding: 32px 32px 24px;
+          }
         }
 
         @media (max-width: 640px) {
@@ -707,6 +773,26 @@ export default function Home() {
           }
           .hero-book .book {
             height: clamp(280px, 48vh, 380px);
+          }
+          .press-mention {
+            padding: 28px 26px 20px;
+          }
+          .press-mention .press-eyebrow {
+            font-size: 10px;
+            letter-spacing: 0.26em;
+            margin-bottom: 14px;
+          }
+          .press-mention .press-link {
+            font-size: 20px;
+          }
+          .press-mention .press-quote {
+            font-size: 17px;
+            line-height: 1.5;
+            margin-top: 16px;
+          }
+          .press-mention .press-attr {
+            font-size: 9px;
+            letter-spacing: 0.14em;
           }
           .col {
             padding: 0 26px;
@@ -793,6 +879,24 @@ export default function Home() {
             <img className="book" src="/be-rich-now-cover-new.jpg" alt="Be Rich Now — Michael Winslow Brown" />
           </div>
         </header>
+
+        <aside className="press-mention" aria-label="As Seen In Forbes">
+          <p className="press-eyebrow">As Seen In Forbes</p>
+          <p>
+            <a
+              className="press-link"
+              href="https://www.forbes.com/sites/johnhall/2026/11/06/5-books-that-will-change-the-way-you-think-about-success/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              One of six books that will change the way you think about success
+            </a>
+          </p>
+          <p className="press-quote">
+            “Mike’s perspective is that you won’t ever be rich if you can’t do it now.”
+          </p>
+          <p className="press-attr">— John Hall, Forbes</p>
+        </aside>
 
         <section className="col" style={{ marginTop: '32px' }}>
           <p className="declare">
