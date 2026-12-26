@@ -1,12 +1,73 @@
 {
   "asin": "196637254X",
-  "kindleAsin": "B0H98BXCQV",
+  "url": "https://www.amazon.com/dp/196637254X#customerReviews",
+  "fetchedAt": "2026-12-26T14:44:00-07:00",
   "rating": 4.9,
   "ratingCount": 29,
-  "ratingLabel": "4.9 out of 5 stars",
-  "capturedAt": "2026-12-26",
-  "sourceUrl": "https://www.amazon.com/dp/196637254X",
-  "reviewsUrl": "https://www.amazon.com/dp/196637254X#customerReviews",
-  "reviews": [],
-  "captureNote": "Captured from the public Amazon paperback page on 2026-12-26. The page showed 4.9 out of 5 stars and 29 global ratings. Customer review text required an Amazon sign-in, so no review quotes were stored."
+  "reviews": [
+    {
+      "id": "R-renee-warren",
+      "author": "Renée Warren",
+      "rating": 5,
+      "title": "A must-read for anyone stuck chasing more",
+      "date": "December 16, 2026",
+      "format": "Paperback",
+      "verified": false,
+      "featuredHeroQuote": "If you're an entrepreneur who has built a successful life and still wonders \"is this really it?\", read this book.",
+      "body": "Sure, money brings ease and access to things you wouldn't normally get. But Be Rich Now gets at what happens when you want more just for the sake of more. You hit the number, the finish line moves, and you're chasing again. It's an endless cycle that can feel a lot like despair. Michael helps you figure out what true wealth and enough actually look like for you. If you're an entrepreneur who has built a successful life and still wonders \"is this really it?\", read this book."
+    },
+    {
+      "id": "R11B6P1D5DQKLZ",
+      "author": "Eric from Atlanta",
+      "rating": 5,
+      "title": "Be Rich NOW.",
+      "date": "December 15, 2026",
+      "format": "Kindle",
+      "verified": true,
+      "url": "https://www.amazon.com/gp/customer-reviews/R11B6P1D5DQKLZ",
+      "body": "Highly recommend. I love how much Mike packed into three words and can already tell that \"Be Rich Now\" is going to be a phrase I will come back to frequently. The core message of the book deeply resonated and I can already feel myself wanting to make some shifts in my daily routines and thought patterns to better reflect what is most important in my life. Solid book!"
+    },
+    {
+      "id": "R2YCMUIIZZNL8C",
+      "author": "Gayle H",
+      "rating": 5,
+      "title": "Change the way you value wealth",
+      "date": "December 18, 2026",
+      "format": "Kindle",
+      "verified": true,
+      "url": "https://www.amazon.com/gp/customer-reviews/R2YCMUIIZZNL8C",
+      "body": "It's not about money. Life isn't about it and this book isn't about it, either. It's far deeper than that. How does what you value align with how you are spending your life? Mike has translated the deep questions of building a life that matters into an accessible framework, regardless of your net worth. It's highly readable and personal and can change the way you view wealth. Mike combines a solid spiritual foundation with practical applications. Great read for anyone who is ready to improve their relationship to money and live a life with more meaning."
+    },
+    {
+      "id": "R-seth",
+      "author": "Seth",
+      "rating": 5,
+      "title": "A category creator and best book of 2026",
+      "date": "December 16, 2026",
+      "format": "Hardcover",
+      "verified": false,
+      "body": "My favorite book of 2026... hands down. Mike has done something beautiful with Be Rich Now that most coaches, speakers and writers cannot do - weave together real world experience with simple, effective frameworks, in a powerful, gripping reader's journey. Mike takes one of the most polarizing and triggering conversations, money, normalizes it across all levels, and shows you the truth behind the stories we have all come up with. I learned as much about myself reading this book as I have in years of personal development work, it's truly a work of art."
+    },
+    {
+      "id": "R2FH5NX7JC2F0Q",
+      "author": "Mike",
+      "rating": 5,
+      "title": "Expanded my mindset around wealth, loved it!",
+      "date": "December 18, 2026",
+      "format": "Paperback",
+      "verified": true,
+      "url": "https://www.amazon.com/gp/customer-reviews/R2FH5NX7JC2F0Q",
+      "body": "True wealth is not just about $'s and learning Mike's perspective from his hard-learned lessons is a great read. I think almost everyone goes through these problems at some point in life and this book expanded my mindset around wealth. Loved it!"
+    },
+    {
+      "id": "R-books-lover",
+      "author": "Books lover",
+      "rating": 5,
+      "title": "A refreshing take on what it means to be rich",
+      "date": "December 16, 2026",
+      "format": "Paperback",
+      "verified": false,
+      "body": "We're all living under the societal convention that financial success and a fulfilling life are the same thing. Be Rich Now challenges this convention. Brown explores the relationship between money, freedom, ambition, and knowing when you have enough. It's a different approach to wealth than the usual advice about accumulating more. Making me feel much better already!"
+    }
+  ]
 }

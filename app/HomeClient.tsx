@@ -479,8 +479,9 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
         }
 
         .featured-review {
-          margin: -8px 0 22px;
-          max-width: 460px;
+          margin: -8px 0 16px;
+          max-width: 480px;
+          text-align: left;
         }
 
         .featured-review q {
@@ -491,6 +492,7 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
           font-size: 18px;
           line-height: 1.45;
           color: var(--text-body);
+          text-align: left;
         }
 
         .featured-review .who {
@@ -509,7 +511,7 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
           align-self: flex-start;
           width: fit-content;
           gap: 8px;
-          margin: 0 0 28px;
+          margin: 0 0 22px;
           font-family: var(--font-mono);
           font-size: 11px;
           letter-spacing: 0.16em;
@@ -525,7 +527,7 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
         }
 
         .reviews {
-          max-width: 760px;
+          max-width: 920px;
           margin: 72px auto 0;
           padding: 48px 32px 0;
           border-top: 1px solid var(--divider);
@@ -558,7 +560,9 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
 
         .reviews-grid {
           display: grid;
+          grid-template-columns: 1fr 1fr;
           gap: 16px;
+          margin-bottom: 22px;
         }
 
         .review-card {
@@ -587,7 +591,8 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
           margin-top: 12px;
           font-family: var(--font-mono);
           font-size: 10px;
-          letter-spacing: 0.14em;
+          letter-spacing: 0.08em;
+          line-height: 1.5;
           text-transform: uppercase;
           color: var(--text-subtle);
         }
@@ -1038,6 +1043,9 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
           .reviews {
             padding: 40px 24px 0;
           }
+          .reviews-grid {
+            grid-template-columns: 1fr;
+          }
           .press-line {
             font-size: 17px;
           }
@@ -1118,13 +1126,10 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
                 {amazon.rating.toFixed(1)} out of 5 stars on Amazon
               </span>
             </div>
-            {featured ? (
+            {featured?.featuredHeroQuote ? (
               <div className="featured-review">
-                <q>{featured.body}</q>
-                <span className="who">
-                  {featured.name}
-                  {featured.verified ? ' · Verified Amazon review' : ' · Amazon review'}
-                </span>
+                <q>{featured.featuredHeroQuote}</q>
+                <span className="who">— {featured.name} · 5/5 on Amazon</span>
               </div>
             ) : null}
             <a className="reviews-jump" href="#reviews">
@@ -1257,8 +1262,8 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
                   <p>{review.body}</p>
                   <p className="review-meta">
                     {review.name}
-                    {review.verified ? ' · Verified Purchase' : ''}
                     {review.date ? ` · ${review.date}` : ''}
+                    {review.verified ? ' · Verified Purchase' : ''}
                   </p>
                 </article>
               ))}
@@ -1268,7 +1273,7 @@ export default function HomeClient({ amazon }: { amazon: AmazonReviewSnapshot })
           )}
           <p className="reviews-amazon">
             <a href={amazon.reviewsUrl} target="_blank" rel="noopener noreferrer">
-              Read reviews on Amazon →
+              Read all reviews on Amazon →
             </a>
           </p>
         </section>

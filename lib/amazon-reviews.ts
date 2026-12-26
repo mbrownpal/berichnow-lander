@@ -14,6 +14,9 @@ export type AmazonReview = {
   body: string;
   date: string;
   verified: boolean;
+  format?: string;
+  url?: string;
+  featuredHeroQuote?: string;
 };
 
 export type AmazonReviewSnapshot = {
@@ -115,11 +118,22 @@ export function fallbackSnapshot(): AmazonReviewSnapshot {
     asin: fallback.asin,
     rating: fallback.rating,
     ratingCount: fallback.ratingCount,
-    ratingLabel: fallback.ratingLabel,
-    sourceUrl: fallback.sourceUrl,
-    reviewsUrl: fallback.reviewsUrl,
-    reviews: fallback.reviews,
-    fetchedAt: fallback.capturedAt,
+    ratingLabel: `${fallback.rating.toFixed(1)} out of 5 stars`,
+    sourceUrl: 'https://www.amazon.com/dp/196637254X',
+    reviewsUrl: fallback.url,
+    reviews: fallback.reviews.map((review) => ({
+      id: review.id,
+      name: review.author,
+      rating: review.rating,
+      title: review.title,
+      body: review.body,
+      date: review.date,
+      verified: review.verified,
+      format: review.format,
+      url: 'url' in review ? review.url : undefined,
+      featuredHeroQuote: 'featuredHeroQuote' in review ? review.featuredHeroQuote : undefined,
+    })),
+    fetchedAt: fallback.fetchedAt,
     source: 'fallback',
   };
 }
@@ -203,6 +217,8 @@ export async function getAmazonReviews(): Promise<AmazonReviewSnapshot> {
 }
 
 export function featuredReview(snapshot: AmazonReviewSnapshot): AmazonReview | null {
+  const featured = snapshot.reviews.find((review) => review.featuredHeroQuote);
+  if (featured) return featured;
   const verified = snapshot.reviews.filter((review) => review.verified && review.body);
   const pool = verified.length > 0 ? verified : snapshot.reviews.filter((review) => review.body);
   if (pool.length === 0) return null;

@@ -46,11 +46,26 @@ describe('amazon review parsing', () => {
     expect(parseAmazonReviews('<div data-hook="review"><span class="a-profile-name">No Body</span></div>')).toEqual([]);
   });
 
-  it('uses the verified fallback rating and does not invent reviews', () => {
+  it('loads the verbatim fallback reviews and the featured hero quote', () => {
     const snapshot = fallbackSnapshot();
     expect(snapshot.rating).toBe(4.9);
     expect(snapshot.ratingCount).toBe(29);
-    expect(snapshot.reviews).toEqual([]);
-    expect(featuredReview(snapshot)).toBeNull();
+    expect(snapshot.reviews).toHaveLength(6);
+    expect(snapshot.reviews.map((review) => review.name)).toEqual([
+      'Renée Warren',
+      'Eric from Atlanta',
+      'Gayle H',
+      'Seth',
+      'Mike',
+      'Books lover',
+    ]);
+    expect(snapshot.reviews.filter((review) => review.verified).map((review) => review.id)).toEqual([
+      'R11B6P1D5DQKLZ',
+      'R2YCMUIIZZNL8C',
+      'R2FH5NX7JC2F0Q',
+    ]);
+    expect(featuredReview(snapshot)?.featuredHeroQuote).toBe(
+      'If you\'re an entrepreneur who has built a successful life and still wonders "is this really it?", read this book.',
+    );
   });
 });
