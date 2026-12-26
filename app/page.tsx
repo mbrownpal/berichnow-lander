@@ -363,67 +363,124 @@ export default function Home() {
           opacity: 0.85;
         }
 
-        .press-mention {
-          max-width: 620px;
-          margin: 0 auto;
-          padding: 36px 32px 28px;
+        .press-banner {
+          position: relative;
+          margin: 80px 0 0;
+          padding: 64px 32px 60px;
           text-align: center;
-          border-top: 1px solid var(--divider);
+          overflow: hidden;
+          background:
+            radial-gradient(
+              80% 160% at 50% -20%,
+              rgba(212, 169, 122, 0.42) 0%,
+              rgba(184, 115, 51, 0.18) 38%,
+              rgba(42, 32, 22, 0) 74%
+            ),
+            linear-gradient(180deg, #3a2c1f 0%, #2a2118 100%);
+          border-top: 1px solid rgba(212, 169, 122, 0.7);
+          border-bottom: 1px solid rgba(212, 169, 122, 0.7);
+          box-shadow:
+            inset 0 1px 0 rgba(232, 224, 212, 0.06),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.35);
         }
 
-        .press-mention p {
-          margin: 0;
+        .press-banner::before,
+        .press-banner::after {
+          content: '';
+          position: absolute;
+          left: 50%;
+          width: min(220px, 42vw);
+          height: 1px;
+          transform: translateX(-50%);
+          background: linear-gradient(
+            90deg,
+            rgba(184, 115, 51, 0) 0%,
+            rgba(212, 169, 122, 0.9) 50%,
+            rgba(184, 115, 51, 0) 100%
+          );
         }
 
-        .press-mention .press-eyebrow {
-          margin: 0 0 16px;
+        .press-banner::before {
+          top: 18px;
+        }
+
+        .press-banner::after {
+          bottom: 18px;
+        }
+
+        .press-banner-link {
+          position: relative;
+          z-index: 1;
+          display: block;
+          max-width: 760px;
+          margin: 0 auto;
+          color: inherit;
+          text-decoration: none;
+        }
+
+        .press-kicker {
+          margin: 0 0 12px;
           font-family: var(--font-mono);
-          font-size: 11px;
-          font-weight: 400;
-          letter-spacing: 0.32em;
+          font-size: 12px;
+          font-weight: 500;
+          letter-spacing: 0.42em;
           text-transform: uppercase;
-          color: var(--copper);
+          color: var(--rosegold);
         }
 
-        .press-mention .press-link {
-          display: inline;
+        .press-masthead {
+          margin: 0 0 22px;
+          font-family: var(--font-display);
+          font-weight: 600;
+          font-size: clamp(52px, 8.4vw, 92px);
+          line-height: 0.88;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #f0e6d8;
+          text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .press-line {
+          margin: 0 auto 26px;
+          max-width: 760px;
           font-family: var(--font-display);
           font-style: italic;
           font-weight: 400;
-          font-size: clamp(20px, 2.1vw, 24px);
-          line-height: 1.4;
-          letter-spacing: -0.005em;
+          font-size: clamp(22px, 2.7vw, 30px);
+          line-height: 1.35;
+          letter-spacing: -0.01em;
           color: var(--text-primary);
-          text-decoration: none;
-          border-bottom: 1px solid rgba(184, 115, 51, 0.35);
-          padding-bottom: 2px;
+        }
+
+        .press-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding-bottom: 4px;
+          border-bottom: 1px solid rgba(184, 115, 51, 0.45);
+          font-family: var(--font-mono);
+          font-size: 12px;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: var(--copper);
           transition: color 0.25s ease, border-color 0.25s ease;
         }
 
-        .press-mention .press-link:hover {
+        .press-cta .arrow {
+          transition: transform 0.25s ease;
+        }
+
+        .press-banner-link:hover .press-masthead {
+          color: #fff6ea;
+        }
+
+        .press-banner-link:hover .press-cta {
           color: var(--rosegold);
           border-bottom-color: var(--copper);
         }
 
-        .press-mention .press-quote {
-          margin: 20px auto 0;
-          max-width: 540px;
-          font-family: var(--font-body);
-          font-style: italic;
-          font-size: 19px;
-          line-height: 1.55;
-          color: var(--text-subtle);
-        }
-
-        .press-mention .press-attr {
-          display: block;
-          margin-top: 8px;
-          font-family: var(--font-mono);
-          font-style: normal;
-          font-size: 10px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: var(--text-subtle);
+        .press-banner-link:hover .press-cta .arrow {
+          transform: translateX(4px);
         }
 
         .col {
@@ -482,6 +539,12 @@ export default function Home() {
           margin: 80px auto 0;
           padding: 48px 32px 0;
           border-top: 1px solid var(--divider);
+        }
+
+        .press-banner + .capture-wrap {
+          margin-top: 0;
+          padding-top: 56px;
+          border-top: 0;
         }
 
         .capture {
@@ -705,8 +768,12 @@ export default function Home() {
           .hero-pq q {
             font-size: 28px;
           }
-          .press-mention {
-            padding: 32px 32px 24px;
+          .press-banner {
+            margin-top: 64px;
+            padding: 52px 28px 48px;
+          }
+          .press-masthead {
+            letter-spacing: 0.12em;
           }
         }
 
@@ -774,25 +841,34 @@ export default function Home() {
           .hero-book .book {
             height: clamp(280px, 48vh, 380px);
           }
-          .press-mention {
-            padding: 28px 26px 20px;
+          .press-banner {
+            margin-top: 56px;
+            padding: 44px 22px 42px;
           }
-          .press-mention .press-eyebrow {
+          .press-banner::before {
+            top: 14px;
+          }
+          .press-banner::after {
+            bottom: 14px;
+          }
+          .press-kicker {
             font-size: 10px;
-            letter-spacing: 0.26em;
-            margin-bottom: 14px;
+            letter-spacing: 0.32em;
+            margin-bottom: 10px;
           }
-          .press-mention .press-link {
-            font-size: 20px;
+          .press-masthead {
+            font-size: clamp(44px, 16vw, 64px);
+            letter-spacing: 0.1em;
+            margin-bottom: 18px;
           }
-          .press-mention .press-quote {
-            font-size: 17px;
-            line-height: 1.5;
-            margin-top: 16px;
+          .press-line {
+            font-size: 22px;
+            line-height: 1.35;
+            margin-bottom: 22px;
           }
-          .press-mention .press-attr {
-            font-size: 9px;
-            letter-spacing: 0.14em;
+          .press-cta {
+            font-size: 11px;
+            letter-spacing: 0.18em;
           }
           .col {
             padding: 0 26px;
@@ -813,6 +889,11 @@ export default function Home() {
           .capture-wrap {
             margin-top: 64px;
             padding: 40px 24px 0;
+          }
+          .press-banner + .capture-wrap {
+            margin-top: 0;
+            padding-top: 44px;
+            border-top: 0;
           }
           .secondary {
             padding: 0 26px;
@@ -880,24 +961,6 @@ export default function Home() {
           </div>
         </header>
 
-        <aside className="press-mention" aria-label="As Seen In Forbes">
-          <p className="press-eyebrow">As Seen In Forbes</p>
-          <p>
-            <a
-              className="press-link"
-              href="https://www.forbes.com/sites/johnhall/2026/11/06/5-books-that-will-change-the-way-you-think-about-success/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              One of six books that will change the way you think about success
-            </a>
-          </p>
-          <p className="press-quote">
-            “Mike’s perspective is that you won’t ever be rich if you can’t do it now.”
-          </p>
-          <p className="press-attr">— John Hall, Forbes</p>
-        </aside>
-
         <section className="col" style={{ marginTop: '32px' }}>
           <p className="declare">
             Somewhere, deep inside, you know you are meant for <em>more</em>.
@@ -933,6 +996,22 @@ export default function Home() {
             how to <em>become free</em>.
           </p>
         </section>
+
+        <aside className="press-banner" aria-label="As Seen In Forbes">
+          <a
+            className="press-banner-link"
+            href="https://www.forbes.com/sites/johnhall/2026/11/06/5-books-that-will-change-the-way-you-think-about-success/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <p className="press-kicker">As Seen In</p>
+            <p className="press-masthead">Forbes</p>
+            <p className="press-line">Named as a top book that changes the way you see success.</p>
+            <span className="press-cta">
+              Read in Forbes <span className="arrow">→</span>
+            </span>
+          </a>
+        </aside>
 
         <section className="capture-wrap">
           <div className="capture">
