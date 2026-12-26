@@ -364,123 +364,107 @@ export default function Home() {
         }
 
         .press-banner {
-          position: relative;
-          margin: 80px 0 0;
-          padding: 64px 32px 60px;
-          text-align: center;
-          overflow: hidden;
-          background:
-            radial-gradient(
-              80% 160% at 50% -20%,
-              rgba(212, 169, 122, 0.42) 0%,
-              rgba(184, 115, 51, 0.18) 38%,
-              rgba(42, 32, 22, 0) 74%
-            ),
-            linear-gradient(180deg, #3a2c1f 0%, #2a2118 100%);
-          border-top: 1px solid rgba(212, 169, 122, 0.7);
-          border-bottom: 1px solid rgba(212, 169, 122, 0.7);
-          box-shadow:
-            inset 0 1px 0 rgba(232, 224, 212, 0.06),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-        }
-
-        .press-banner::before,
-        .press-banner::after {
-          content: '';
-          position: absolute;
-          left: 50%;
-          width: min(220px, 42vw);
-          height: 1px;
-          transform: translateX(-50%);
-          background: linear-gradient(
-            90deg,
-            rgba(184, 115, 51, 0) 0%,
-            rgba(212, 169, 122, 0.9) 50%,
-            rgba(184, 115, 51, 0) 100%
-          );
-        }
-
-        .press-banner::before {
-          top: 18px;
-        }
-
-        .press-banner::after {
-          bottom: 18px;
+          max-width: 620px;
+          margin: 64px auto 0;
+          padding: 0 32px;
         }
 
         .press-banner-link {
-          position: relative;
-          z-index: 1;
-          display: block;
-          max-width: 760px;
-          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          gap: 24px;
+          min-height: 96px;
+          padding: 16px 22px;
+          background: #1a1612;
+          border: 1px solid rgba(184, 115, 51, 0.28);
+          border-radius: 1px;
           color: inherit;
           text-decoration: none;
+          box-shadow: inset 3px 0 0 rgba(184, 115, 51, 0.55);
+          transition: border-color 0.25s ease, background 0.25s ease;
+        }
+
+        .press-banner-link:hover {
+          background: #1e1a15;
+          border-color: rgba(196, 149, 106, 0.55);
+        }
+
+        .press-lockup {
+          flex: 0 0 auto;
+          min-width: 100px;
         }
 
         .press-kicker {
-          margin: 0 0 12px;
+          display: block;
+          margin: 0 0 6px;
           font-family: var(--font-mono);
-          font-size: 12px;
-          font-weight: 500;
-          letter-spacing: 0.42em;
+          font-size: 9px;
+          font-weight: 400;
+          letter-spacing: 0.28em;
           text-transform: uppercase;
-          color: var(--rosegold);
+          color: var(--copper);
         }
 
         .press-masthead {
-          margin: 0 0 22px;
+          display: block;
+          margin: 0;
           font-family: var(--font-display);
-          font-weight: 600;
-          font-size: clamp(52px, 8.4vw, 92px);
-          line-height: 0.88;
+          font-weight: 500;
+          font-size: 26px;
+          line-height: 1;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: #f0e6d8;
-          text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+          color: var(--text-primary);
+        }
+
+        .press-rule {
+          flex: 0 0 1px;
+          align-self: stretch;
+          width: 1px;
+          margin: 4px 0;
+          background: rgba(184, 115, 51, 0.28);
+        }
+
+        .press-copy {
+          flex: 1 1 auto;
+          min-width: 0;
         }
 
         .press-line {
-          margin: 0 auto 26px;
-          max-width: 760px;
-          font-family: var(--font-display);
+          display: block;
+          margin: 0;
+          font-family: var(--font-body);
           font-style: italic;
           font-weight: 400;
-          font-size: clamp(22px, 2.7vw, 30px);
-          line-height: 1.35;
-          letter-spacing: -0.01em;
+          font-size: 17px;
+          line-height: 1.4;
           color: var(--text-primary);
+          text-wrap: balance;
         }
 
         .press-cta {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          padding-bottom: 4px;
-          border-bottom: 1px solid rgba(184, 115, 51, 0.45);
+          gap: 8px;
+          margin-top: 8px;
           font-family: var(--font-mono);
-          font-size: 12px;
-          letter-spacing: 0.22em;
+          font-size: 10px;
+          letter-spacing: 0.18em;
           text-transform: uppercase;
           color: var(--copper);
-          transition: color 0.25s ease, border-color 0.25s ease;
+          transition: color 0.25s ease;
         }
 
         .press-cta .arrow {
           transition: transform 0.25s ease;
         }
 
-        .press-banner-link:hover .press-masthead {
-          color: #fff6ea;
-        }
-
         .press-banner-link:hover .press-cta {
           color: var(--rosegold);
-          border-bottom-color: var(--copper);
         }
 
         .press-banner-link:hover .press-cta .arrow {
-          transform: translateX(4px);
+          transform: translateX(3px);
         }
 
         .col {
@@ -539,12 +523,6 @@ export default function Home() {
           margin: 80px auto 0;
           padding: 48px 32px 0;
           border-top: 1px solid var(--divider);
-        }
-
-        .press-banner + .capture-wrap {
-          margin-top: 0;
-          padding-top: 56px;
-          border-top: 0;
         }
 
         .capture {
@@ -769,11 +747,7 @@ export default function Home() {
             font-size: 28px;
           }
           .press-banner {
-            margin-top: 64px;
-            padding: 52px 28px 48px;
-          }
-          .press-masthead {
-            letter-spacing: 0.12em;
+            margin-top: 56px;
           }
         }
 
@@ -842,33 +816,28 @@ export default function Home() {
             height: clamp(280px, 48vh, 380px);
           }
           .press-banner {
-            margin-top: 56px;
-            padding: 44px 22px 42px;
+            margin-top: 48px;
+            padding: 0 26px;
           }
-          .press-banner::before {
-            top: 14px;
+          .press-banner-link {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            min-height: 0;
+            padding: 18px 18px 16px;
           }
-          .press-banner::after {
-            bottom: 14px;
-          }
-          .press-kicker {
-            font-size: 10px;
-            letter-spacing: 0.32em;
-            margin-bottom: 10px;
+          .press-rule {
+            width: 32px;
+            height: 1px;
+            margin: 0;
+            align-self: flex-start;
           }
           .press-masthead {
-            font-size: clamp(44px, 16vw, 64px);
-            letter-spacing: 0.1em;
-            margin-bottom: 18px;
+            font-size: 24px;
+            letter-spacing: 0.14em;
           }
           .press-line {
-            font-size: 22px;
-            line-height: 1.35;
-            margin-bottom: 22px;
-          }
-          .press-cta {
-            font-size: 11px;
-            letter-spacing: 0.18em;
+            font-size: 17px;
           }
           .col {
             padding: 0 26px;
@@ -889,11 +858,6 @@ export default function Home() {
           .capture-wrap {
             margin-top: 64px;
             padding: 40px 24px 0;
-          }
-          .press-banner + .capture-wrap {
-            margin-top: 0;
-            padding-top: 44px;
-            border-top: 0;
           }
           .secondary {
             padding: 0 26px;
@@ -1004,11 +968,16 @@ export default function Home() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <p className="press-kicker">As Seen In</p>
-            <p className="press-masthead">Forbes</p>
-            <p className="press-line">Named as a top book that changes the way you see success.</p>
-            <span className="press-cta">
-              Read in Forbes <span className="arrow">→</span>
+            <span className="press-lockup">
+              <span className="press-kicker">As Seen In</span>
+              <span className="press-masthead">Forbes</span>
+            </span>
+            <span className="press-rule" aria-hidden="true"></span>
+            <span className="press-copy">
+              <span className="press-line">Named as a top book that changes the way you see success.</span>
+              <span className="press-cta">
+                Read in Forbes <span className="arrow">→</span>
+              </span>
             </span>
           </a>
         </aside>
